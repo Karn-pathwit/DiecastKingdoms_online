@@ -1,5 +1,12 @@
 # Diecast Kingdoms Changelog
 
+## V2.2.0 — November intermission
+
+- Restored the regular day/night world map videos and five-song playlist without a Halloween schedule.
+- Replaced the Halloween game and leaderboard entry points with a Special Event page announcing the November break and a new event in December.
+- Removed the temporary POPBOSS champion badge and council letter from the world map. Blankheimgard's earned POPBOSS trophy remains in its hall of fame.
+- Left only the Quality x2 EXP announcement on the news board. No Halloween scores, results, or trophy were added.
+
 ## V2.1.0 — Halloween game challenge and usability
 
 - Removed the simultaneous-ghost cap and the nine-enemy wave ceiling. Waves now scale upward, spawn intervals shorten from 1.30 seconds by 0.09 seconds per wave to a 0.34-second floor, and the pause between waves is removed.
