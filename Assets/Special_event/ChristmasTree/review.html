@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>โหมดสภาเมือง · ตรวจคำอวยพร | Diecast Kingdoms</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color-scheme:dark}
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#345b74,#0b1830 70%);color:#fff3d5}
+    main{max-width:1000px;margin:auto;padding:22px 16px 60px}
+    h1{font-family:Georgia,"Noto Serif Thai",serif;margin:6px 0 8px;font-size:clamp(28px,4vw,40px)}
+    p{line-height:1.6}.muted{color:#c0d0d6}.card{background:#112b47ed;border:1px solid #e2c57e80;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 30px #0004}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.actions{display:flex;gap:9px;flex-wrap:wrap}
+    button,select,input{font:inherit}button{cursor:pointer;border-radius:10px;border:1px solid #e6cf9e;padding:9px 15px;background:#274864;color:#fff3d5;font-weight:700}
+    button:hover{filter:brightness(1.15)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff3a5;outline-offset:3px}
+    .approve{background:#1d6b50}.reject{background:#843b48}.hide{background:#714e45}.field{display:grid;gap:5px;margin:12px 0;max-width:440px}
+    .field input{border:1px solid #abc2cd;border-radius:10px;padding:12px;background:#f8f5eb;color:#1d2c40;font-size:16px}
+    select{border:1px solid #abc2cd;border-radius:10px;padding:10px;background:#f8f5eb;color:#1d2c40}
+    .message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.7;color:#fff9e9}
+    .photo{display:block;max-width:min(100%,420px);max-height:320px;object-fit:contain;margin:14px 0;border:8px solid #fff8e9;border-bottom-width:22px;box-shadow:0 5px 20px #0008}
+    .meta{color:#c7d9e1;font-size:14px}.error{color:#ffd0c7;min-height:24px}.pill{border:1px solid #d3bd79;border-radius:99px;padding:4px 10px;color:#f5e4aa}
+    a{color:#d3eefb}
+  </style>
+</head>
+<body>
+<main>
+  <div class="row"><div><div class="muted">DIECAST KINGDOMS · CHRISTMAS 2026</div><h1>🔐 โหมดสภาเมือง</h1></div><a href="index.html">กลับไปต้นอธิษฐาน</a></div>
+  <p class="muted">คำอวยพรจะขึ้นบนต้นไม้หลังอนุมัติ ตรวจข้อความและรูปก่อนกดปุ่มแต่ละใบ</p>
+  <section id="login" class="card">
+    <h2>ตรวจคำอวยพร</h2>
+    <form id="login-form">
+      <div class="field"><label for="password">รหัสผ่านสภาเมืองสำหรับต้นอธิษฐาน</label><input id="password" type="password" required autocomplete="off"></div>
+      <button type="submit">ปลดล็อกโหมดสภาเมือง</button>
+    </form>
+    <p id="login-error" class="error" role="alert"></p>
+  </section>
+  <section id="moderation" hidden>
+    <div class="row card"><div class="actions"><label for="filter">ดูรายการ</label><select id="filter"><option value="pending">รอตรวจ</option><option value="approved">อนุมัติแล้ว</option><option value="rejected">ไม่อนุมัติ</option><option value="hidden">ซ่อนแล้ว</option></select><button id="refresh" type="button">โหลดใหม่</button></div><button id="logout" type="button">ออกจากระบบ</button></div>
+    <p id="review-status" class="muted" role="status"></p>
+    <div id="wishes"></div>
+    <button id="load-more" type="button" hidden>ดูเพิ่มเติม</button>
+  </section>
+</main>
+<script>
+(()=>{
+  'use strict';
+  const db=window.supabase&&window.supabase.createClient(
+    'https://eixcgphxqghadvabvleu.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpeGNncGh4cWdoYWR2YWJ2bGV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTc5MzgsImV4cCI6MjEwMTczMzkzOH0.g0EfjSa37R3ruOMb25ugFjg0cuMCm2rloSr1eDhPrYo'
+  );
+  const login=document.getElementById('login'),moderation=document.getElementById('moderation');
+  const list=document.getElementById('wishes'),status=document.getElementById('review-status');
+  const more=document.getElementById('load-more'),filter=document.getElementById('filter');
+  let offset=0,busy=false,councilSecret=sessionStorage.getItem('christmasCouncilSecret')||'';
+  function setStatus(message){status.textContent=message;}
+  function photoUrl(path){return db.storage.from('christmas-wish-photos').getPublicUrl(path).data.publicUrl;}
+  async function showModerator(){
+    if(!db)throw new Error('โหลดระบบข้อมูลไม่ได้');
+    const {data,error}=await db.rpc('christmas_council_check',{p_secret:councilSecret});
+    if(error||!data)throw new Error('รหัสผ่านสภาเมืองไม่ถูกต้อง');
+    login.hidden=true;moderation.hidden=false;offset=0;await loadQueue(true);
+  }
+  async function loadQueue(reset){
+    if(busy)return;
+    busy=true;more.disabled=true;
+    if(reset){offset=0;list.replaceChildren();}
+    setStatus('กำลังโหลดรายการ…');
+    try{
+      const {data,error}=await db.rpc('list_christmas_wishes_for_review',{p_secret:councilSecret,p_status:filter.value,p_limit:50,p_offset:offset});
+      if(error)throw error;
+      const rows=data||[];
+      for(const item of rows)list.appendChild(renderCard(item));
+      offset+=rows.length;
+      more.hidden=rows.length<50;
+      setStatus(rows.length?`แสดง ${offset} รายการ`:'ไม่มีคำอวยพรในหมวดนี้');
+    }catch(error){setStatus('โหลดรายการไม่สำเร็จ: '+(error.message||error));}
+    finally{busy=false;more.disabled=false;}
+  }
+  function renderCard(item){
+    const article=document.createElement('article');article.className='card';
+    const top=document.createElement('div');top.className='row';
+    const heading=document.createElement('h2');heading.textContent='ถึง '+item.recipient;
+    const date=document.createElement('span');date.className='pill';date.textContent=new Date(item.created_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'});
+    top.append(heading,date);article.append(top);
+    const meta=document.createElement('p');meta.className='meta';meta.textContent='จาก '+(item.sender_alias||'ไม่ระบุชื่อ')+' · '+item.kingdom+' · '+item.ornament;article.append(meta);
+    const message=document.createElement('p');message.className='message';message.textContent=item.message;article.append(message);
+    if(item.photo_path){const img=document.createElement('img');img.className='photo';img.alt='รูปประกอบคำอวยพร';img.loading='lazy';img.src=photoUrl(item.photo_path);img.onerror=()=>{img.replaceWith(document.createTextNode('รูปไม่พร้อมใช้งาน'));};article.append(img);}
+    const actions=document.createElement('div');actions.className='actions';
+    const choices=filter.value==='pending'?[['approved','อนุมัติ','approve'],['rejected','ไม่อนุมัติ','reject']]:filter.value==='approved'?[['hidden','ซ่อนคำอวยพร','hide']]:[['approved','อนุมัติ','approve']];
+    for(const [value,label,style] of choices){
+      const button=document.createElement('button');button.type='button';button.className=style;button.textContent=label;
+      button.addEventListener('click',async()=>{
+        if(value==='rejected'&&!confirm('ไม่อนุมัติคำอวยพรใบนี้ใช่ไหม?'))return;
+        if(value==='hidden'&&!confirm('ซ่อนคำอวยพรใบนี้จากต้นไม้ใช่ไหม?'))return;
+        for(const child of actions.children)child.disabled=true;
+        const {data,error}=await db.rpc('moderate_christmas_wish',{p_secret:councilSecret,p_id:item.id,p_status:value});
+        if(error||!data){alert('บันทึกไม่สำเร็จ: '+(error?.message||'ไม่พบคำอวยพร'));for(const child of actions.children)child.disabled=false;return;}
+        await loadQueue(true);
+      });actions.append(button);
+    }
+    article.append(actions);return article;
+  }
+  document.getElementById('login-form').addEventListener('submit',async event=>{
+    event.preventDefault();const errorBox=document.getElementById('login-error');errorBox.textContent='';
+    if(!db){errorBox.textContent='โหลดระบบข้อมูลไม่ได้';return;}
+    councilSecret=document.getElementById('password').value;
+    document.getElementById('password').value='';
+    try{await showModerator();sessionStorage.setItem('christmasCouncilSecret',councilSecret);}
+    catch(error){errorBox.textContent=error.message;councilSecret='';sessionStorage.removeItem('christmasCouncilSecret');}
+  });
+  document.getElementById('logout').addEventListener('click',()=>{councilSecret='';sessionStorage.removeItem('christmasCouncilSecret');moderation.hidden=true;login.hidden=false;list.replaceChildren();});
+  document.getElementById('refresh').addEventListener('click',()=>loadQueue(true));
+  filter.addEventListener('change',()=>loadQueue(true));
+  more.addEventListener('click',()=>loadQueue(false));
+  if(db&&councilSecret)showModerator().catch(()=>{councilSecret='';sessionStorage.removeItem('christmasCouncilSecret');});
+})();
+</script>
+</body>
+</html>

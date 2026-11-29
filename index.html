@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diecast Kingdoms V2.2.0</title>
+    <title>Diecast Kingdoms V3.0.0</title>
 
     <!-- PWA & Mobile App Settings (Full Screen App Mode) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -108,6 +108,18 @@
         }
         .animate-toggle-icon { animation: toggle-icon 2.5s ease-in-out infinite; }
         .animate-toggle-badge { animation: toggle-badge 2.5s ease-in-out infinite; }
+
+        @keyframes christmas-snow-drift {
+            from { background-position: 0 -160px, 55px -80px; }
+            to { background-position: 35px 600px, 75px 440px; }
+        }
+        .christmas-snow {
+            background-image: radial-gradient(circle, #ffffffb8 1.2px, transparent 1.8px), radial-gradient(circle, #e7f9ff9c 1px, transparent 1.6px);
+            background-size: 180px 180px, 110px 110px;
+            opacity: .65;
+            animation: christmas-snow-drift 18s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) { .christmas-snow { animation: none; } }
 
         /* Mobile Portrait Map Pin alignment for bg_portrait.mp4 */
         @media (max-width: 640px) and (orientation: portrait) {
@@ -298,9 +310,7 @@
         }
 
         function isQualityEventActive() {
-            const now = new Date();
-            const expiry = new Date('2026-12-31T23:59:59');
-            return now <= expiry;
+            return Date.now() < Date.parse('2027-01-01T00:00:00+07:00');
         }
 
         function isEnrollmentActive() {
@@ -556,7 +566,7 @@
         // ==========================================
         // COMPONENT: NewsView
         // ==========================================
-        function NewsView({ onViewChange }) {
+        function NewsView({ onViewChange, christmasActive }) {
             return (
                 <div className="fixed inset-0 flex items-center justify-center z-40 bg-black/70 p-4 animate-fade-in backdrop-blur-sm" onClick={() => onViewChange('worldmap')}>
                     <div className="parchment max-w-4xl w-full p-6 md:p-8 rounded-2xl shadow-2xl relative border-8 border-double border-[#8b5a2b] max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
@@ -566,8 +576,19 @@
                             <p className="text-[#8b5a2b] font-bold mt-2 text-sm md:text-base">อัปเดตกิจกรรมและประกาศพิเศษจากสภาเมือง</p>
                         </div>
                         <div className="space-y-6">
+                            {christmasActive && (
+                                <div className="bg-gradient-to-r from-[#143e60] via-[#24516b] to-[#674481] p-6 rounded-xl border-2 border-[#f6da9a] shadow-md flex flex-col md:flex-row items-center gap-6 text-[#fff4da]">
+                                    <div className="text-6xl md:text-7xl">🎄</div>
+                                    <div>
+                                        <h3 className="font-bold text-xl md:text-2xl mb-2">ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี</h3>
+                                        <p className="text-sm md:text-base leading-relaxed mb-3">หนึ่งคำอวยพรของคุณ จะกลายเป็นของตกแต่งบนต้นคริสต์มาสร่วมกันของทั้งโรงงาน เลือกสีอาณาจักร เขียนถึงใครก็ได้ และแนบรูปได้หนึ่งรูป สภาตรวจข้อความและรูปก่อนขึ้นบนต้นไม้</p>
+                                        <p className="font-bold mb-3">1 ธันวาคม 2026 – 15 มกราคม 2027 · เวลาไทย</p>
+                                        <button onClick={() => onViewChange('specialevent')} className="bg-[#f8d887] text-[#3c2943] px-5 py-2.5 rounded-lg font-bold hover:bg-[#ffe5aa]">ไปที่ต้นอธิษฐาน ✨</button>
+                                    </div>
+                                </div>
+                            )}
                             {/* ข่าวกิจกรรม Quality x2 */}
-                            <div className="bg-gradient-to-r from-amber-100 to-yellow-300 p-6 rounded-xl border-2 border-yellow-500 shadow-md flex flex-col md:flex-row items-center gap-6">
+                            {isQualityEventActive() && <div className="bg-gradient-to-r from-amber-100 to-yellow-300 p-6 rounded-xl border-2 border-yellow-500 shadow-md flex flex-col md:flex-row items-center gap-6">
                                 <div className="text-6xl md:text-7xl animate-pulse">💎</div>
                                 <div>
                                     <h3 className="font-bold text-yellow-900 text-xl md:text-2xl mb-2">ฉลองเปิดแผ่นดินใหม่: อีเวนต์ Quality x2 EXP!</h3>
@@ -578,7 +599,7 @@
                                         <span className="text-yellow-900 font-bold block mt-2 px-3 py-1 bg-yellow-400/40 rounded inline-block border border-yellow-500/50">⏳ กิจกรรมถึง 31 ธันวาคม 2026</span>
                                     </p>
                                 </div>
-                            </div>
+                            </div>}
                         </div>
                     </div>
                 </div>
@@ -778,7 +799,7 @@
             currentView, onViewChange, isCollapsed, onToggleCollapse, visible,
             musicTracks, currentTrackIndex, setCurrentTrackIndex, isPlaying, setIsPlaying, 
             isLoopingOne, setIsLoopingOne, handleNextTrack, handlePrevTrack,
-            projects = [], isModalOpen = false
+            projects = [], isModalOpen = false, christmasActive = false
         }) {
             const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
             const [isLineModalOpen, setIsLineModalOpen] = useState(false);
@@ -999,7 +1020,7 @@
                                         ? 'opacity-100 pointer-events-auto transform -translate-x-[25px] -translate-y-[165px] shadow-[0_0_15px_rgba(250,204,21,0.85)] scale-100' 
                                         : 'opacity-0 pointer-events-none transform translate-x-0 translate-y-0 scale-50'
                                 }`}
-                                title="เหตุการณ์พิเศษ: รอพบกับกิจกรรมใหม่ในช่วงเดือนธันวาคม"
+                                title={christmasActive ? 'เหตุการณ์พิเศษ: ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี' : 'เหตุการณ์พิเศษ'}
                             >
                                 <i className="fa-solid fa-star text-sm text-yellow-400"></i>
                             </button>
@@ -4186,15 +4207,22 @@
             );
         }
 
-        function SpecialEventView({ onClose }) {
+        function SpecialEventView({ onClose, christmasActive, christmasEnded }) {
+            if (christmasActive) return (
+                <div className="fixed inset-0 z-[60] bg-[#09172b]">
+                    <iframe title="ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี" src="Assets/Special_event/ChristmasTree/index.html" className="w-full h-full border-0" />
+                    <button onClick={onClose} className="absolute top-3 right-3 z-10 rounded-full bg-[#171b35]/95 border-2 border-[#f4d98c] text-[#fff1d1] w-11 h-11 text-3xl leading-none shadow-xl hover:bg-[#5b314f]" aria-label="กลับสู่แผนที่โลก">×</button>
+                </div>
+            );
             return (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in" onClick={onClose}>
                     <div className="parchment relative w-full max-w-xl rounded-2xl p-7 md:p-10 text-center" onClick={(event) => event.stopPropagation()}>
                         <button onClick={onClose} className="absolute top-3 right-5 text-3xl font-bold text-[#8b5a2b] hover:text-red-700" aria-label="กลับสู่แผนที่">×</button>
-                        <div className="text-5xl mb-4" aria-hidden="true">✨</div>
+                        <div className="text-5xl mb-4" aria-hidden="true">{christmasEnded ? '🎄' : '✨'}</div>
                         <h1 className="text-2xl md:text-3xl font-bold text-[#5d3a1a] mb-4">เหตุการณ์พิเศษ</h1>
-                        <p className="text-[#70451f] text-lg font-bold mb-2">เดือนพฤศจิกายนพักกิจกรรม</p>
-                        <p className="text-[#70451f]">รอพบกับกิจกรรมใหม่ในช่วงเดือนธันวาคม</p>
+                        <p className="text-[#70451f] text-lg font-bold mb-2">{christmasEnded ? 'กิจกรรมต้นอธิษฐานสิ้นสุดแล้ว' : 'ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี'}</p>
+                        <p className="text-[#70451f]">{christmasEnded ? 'ขอบคุณทุกคำอวยพรที่ช่วยเติมแสงให้ต้นไม้ของพวกเรา' : 'เริ่ม 1 ธันวาคม 2026 เวลา 00:00 น. ตามเวลาไทย'}</p>
+                        {christmasEnded && <a href="Assets/Special_event/ChristmasTree/index.html" className="inline-block mt-4 font-bold text-[#6e3e79] underline">อ่านคำอวยพรย้อนหลัง</a>}
                         <button onClick={onClose} className="mt-7 rounded-lg bg-[#5d3a1a] px-7 py-3 font-bold text-white hover:bg-[#8b5a2b]">
                             กลับสู่แผนที่โลก
                         </button>
@@ -4227,7 +4255,14 @@
                 { id: 5, src: 'Assets/Audio/Music/Music_bg-5.mp3', title: '5. บทเพลงในหมู่เมฆ' }
             ];
             const [clockTick, setClockTick] = useState(Date.now());
-            const musicTracks = normalMusicTracks;
+            const christmasStart = Date.parse('2026-12-01T00:00:00+07:00');
+            const christmasEnd = Date.parse('2027-01-16T00:00:00+07:00');
+            const christmasActive = clockTick >= christmasStart && clockTick < christmasEnd;
+            const christmasEnded = clockTick >= christmasEnd;
+            const christmasMusicTracks = [
+                { id: 'christmas-2026', src: 'Assets/Audio/Seasonal/christmas_2026_playlist.mp3', title: 'ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี' }
+            ];
+            const musicTracks = christmasActive ? christmasMusicTracks : normalMusicTracks;
             const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
             const activeTrackIndex = Math.min(currentTrackIndex, musicTracks.length - 1);
             const [isPlaying, setIsPlaying] = useState(false);
@@ -4275,7 +4310,7 @@
                         bgMusic.pause();
                     }
                 }
-            }, [currentView, isAuthorized, isMuted, isPlaying, currentTrackIndex]);
+            }, [currentView, isAuthorized, isMuted, isPlaying, currentTrackIndex, christmasActive]);
 
             const handleLoginSuccess = () => {
                 sessionStorage.setItem('isAuthorized', 'true');
@@ -4561,17 +4596,26 @@
 
             const showSidebar = currentView !== 'specialevent' && !isKingdomModalOpen;
 
-            const currentHour = new Date(clockTick).getHours();
+            const currentHour = (new Date(clockTick).getUTCHours() + 7) % 24;
             const isDayTime = currentHour >= 6 && currentHour < 18;
             const videoSrc = isMobilePortrait 
                 ? (isDayTime ? "Assets/video/bg_portrait_day.mp4?v=20260922" : "Assets/video/bg_portrait_night_v200.mp4")
                 : (isDayTime ? "Assets/video/bg_horizontal_day.mp4?v=20260922" : "Assets/video/bg_horizontal_night_v200.mp4");
+            const christmasImageSrc = isMobilePortrait
+                ? (isDayTime ? 'Assets/Images/Seasonal/christmas_2026_portrait.jpg' : 'Assets/Images/Seasonal/christmas_2026_portrait_night.jpg')
+                : (isDayTime ? 'Assets/Images/Seasonal/christmas_2026_horizontal.jpg' : 'Assets/Images/Seasonal/christmas_2026_horizontal_night.jpg');
 
             return (
                 <div className="relative min-h-screen flex flex-col">
-                    <audio key={musicTracks[activeTrackIndex].src} ref={audioRef} id="bgMusic" src={musicTracks[activeTrackIndex].src} loop={isLoopingOne} onEnded={handleNextTrack}></audio>
+                    <audio key={musicTracks[activeTrackIndex].src} ref={audioRef} id="bgMusic" src={musicTracks[activeTrackIndex].src} preload="none" loop={isLoopingOne || christmasActive} onEnded={handleNextTrack}></audio>
                     
-                    <video 
+                    {christmasActive ? <img
+                        key={christmasImageSrc}
+                        src={christmasImageSrc}
+                        alt=""
+                        aria-hidden="true"
+                        className="fixed inset-0 w-full h-full object-cover -z-50 select-none pointer-events-none"
+                    /> : <video
                         key={`${isMobilePortrait ? 'portrait' : 'horizontal'}_${isDayTime ? 'day' : 'night'}`}
                         autoPlay 
                         loop 
@@ -4580,7 +4624,8 @@
                         className={`fixed inset-0 w-full h-full object-cover -z-50 transition-opacity duration-1000 select-none pointer-events-none ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
                     >
                         <source src={videoSrc} type="video/mp4" />
-                    </video>
+                    </video>}
+                    {christmasActive && <div className="christmas-snow fixed inset-0 z-0 pointer-events-none" aria-hidden="true" />}
 
                     {!isAuthorized ? (
                         <LoginGate onLoginSuccess={handleLoginSuccess} />
@@ -4598,6 +4643,7 @@
                                     handleNextTrack={handleNextTrack} handlePrevTrack={handlePrevTrack}
                                     projects={projects}
                                     isModalOpen={isKingdomModalOpen}
+                                    christmasActive={christmasActive}
                                 />
                             )}
 
@@ -4613,7 +4659,7 @@
                             {currentView !== 'worldmap' && currentView !== 'specialevent' && (
                                 <main className={`transition-all duration-500 flex-grow px-3 py-4 pt-16 pb-24 md:p-8 md:pt-8 md:pb-8 ${showSidebar ? (isSidebarCollapsed ? 'md:ml-24 ml-0' : 'md:ml-[18rem] ml-0') : 'ml-0'}`}>
                                     <div className="max-w-6xl mx-auto py-2 md:py-4">
-                                        {currentView === 'news' && <NewsView onViewChange={handleViewChange} />}
+                                        {currentView === 'news' && <NewsView onViewChange={handleViewChange} christmasActive={christmasActive} />}
                                         {currentView === 'suggestion' && (
                                             <SuggestionForm 
                                                 projects={projects} 
@@ -4650,7 +4696,7 @@
                             )}
 
                             {currentView === 'specialevent' && (
-                                <SpecialEventView onClose={() => handleViewChange('worldmap')} />
+                                <SpecialEventView onClose={() => handleViewChange('worldmap')} christmasActive={christmasActive} christmasEnded={christmasEnded} />
                             )}
                         </>
                     )}

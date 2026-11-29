@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี | Diecast Kingdoms</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui,-apple-system,"Noto Sans Thai",sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; color: #f8eed5; background: radial-gradient(ellipse at 50% -10%,#385d76 0,#152b48 45%,#090f25 100%); }
+    button,input,textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible,input:focus-visible,textarea:focus-visible { outline: 3px solid #fff3a5; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .shell { max-width: 1320px; margin: 0 auto; padding: 18px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 10px 4px 20px; }
+    .brand { flex: 1 1 440px; max-width: 650px; }
+    .header-actions { display: grid; justify-items: end; gap: 10px; flex: 1 1 490px; }
+    .brand-small { color: #b8e2e8; font-size: 12px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 3px 0 4px; color: #ffe6a5; font-family: Georgia,"Noto Serif Thai",serif; font-size: clamp(27px,3.4vw,42px); line-height: 1.2; text-shadow: 0 2px 18px #ffca6980; }
+    .tagline { margin: 0; color: #d9eaf0; font-size: 14px; }
+    .trial-badge { border: 1px solid #f1d59280; border-radius: 999px; padding: 8px 13px; background: #ffd9951f; color: #ffe2a6; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .return-link { display: inline-block; margin-top: 8px; color: #d4edf1; font-size: 13px; text-decoration: underline; }
+    .toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+    .primary { min-height: 48px; border: 1px solid #fff1bd; border-radius: 13px; padding: 10px 18px; background: linear-gradient(#ffe69a,#dba34e); color: #332340; font-weight: 850; box-shadow: 0 5px 0 #8c5c2b,0 0 20px #f9d98a55; }
+    .secondary { min-height: 42px; border: 1px solid #b5cdd18a; border-radius: 11px; padding: 8px 13px; background: #203b58; color: #f4f0df; font-weight: 650; }
+    .search-wrap { position: relative; flex: 1 1 200px; min-width: 180px; max-width: 320px; }
+    .search-wrap input { width: 100%; height: 47px; border: 1px solid #c6dce3ad; border-radius: 12px; padding: 0 14px 0 38px; background: #f9f7ef; color: #263445; font-size: 15px; }
+    .search-icon { position: absolute; top: 10px; left: 12px; color: #426275; font-size: 24px; pointer-events: none; }
+    .scene { position: relative; overflow: hidden; border: 2px solid #d9c17b; border-radius: 24px; background: radial-gradient(ellipse at 50% 40%,#396482 0,#1b3c5a 42%,#0b1a35 83%); box-shadow: 0 18px 45px #02081894,inset 0 0 0 4px #ffffff09; }
+    .scene canvas { display: block; width: 100%; height: min(78vh,780px); min-height: 650px; touch-action: none; }
+    .scene-tip { position: relative; width: fit-content; max-width: calc(100% - 22px); margin: -2px auto 12px; border: 1px solid #ffffff38; border-radius: 999px; padding: 7px 11px; background: #071931d8; color: #eef6f1; text-align: center; font-size: 12px; pointer-events: none; }
+    .scene-counter { position: absolute; top: 14px; left: 14px; border: 1px solid #ffe1a36b; border-radius: 11px; padding: 7px 11px; background: #0d233fcf; color: #ffe9b0; font-weight: 700; font-size: 13px; pointer-events: none; }
+    .empty-hint { position: absolute; top: 57px; left: 18px; max-width: 255px; border: 1px solid #d8c08380; border-radius: 10px; padding: 10px 12px; background: #0c2544c7; color: #ecdcb7; font-size: 13px; line-height: 1.5; pointer-events: none; }
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 13px 4px 0; }
+    .kingdom-legend { display: flex; gap: 7px 16px; flex-wrap: wrap; color: #d6e4e8; font-size: 12px; }
+    .kingdom-legend span { white-space: nowrap; }
+    .kingdom-legend b { color: #afc5cc; font-weight: 500; }
+    .kingdom-legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; box-shadow: 0 0 8px currentColor; vertical-align: -1px; }
+    .kingdom-legend .blank i { background: #97d9f3; color: #97d9f3; }
+    .kingdom-legend .casteria i { background: #fb795b; color: #fb795b; }
+    .kingdom-legend .bascentra i { background: #d6a0ef; color: #d6a0ef; }
+    .kingdom-legend .machine i { background: #86d6a5; color: #86d6a5; }
+    .kingdom-legend .final i { background: #fff0bd; color: #fff0bd; }
+    .quiet { border: 0; padding: 7px; background: none; color: #b9d4db; text-align: left; font-size: 12px; text-decoration: underline; }
+    .note { margin: 16px 2px 3px; color: #b8cad1; font-size: 12px; line-height: 1.5; }
+    .toast { position: fixed; z-index: 25; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100vw - 30px); border: 1px solid #ffe5a2; border-radius: 12px; padding: 11px 17px; background: #133f4b; color: #fff4d4; box-shadow: 0 10px 30px #0008; font-size: 14px; }
+    .overlay { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: #050d20dc; backdrop-filter: blur(5px); }
+    .dialog { position: relative; width: min(100%,520px); max-height: calc(100vh - 44px); overflow-y: auto; border: 2px solid #e8ca85; border-radius: 22px; padding: 25px; background: linear-gradient(#fff8e9,#f7e8d2); color: #45364e; box-shadow: 0 22px 65px #000a,inset 0 0 0 5px #fffdf777; }
+    .close { position: absolute; top: 12px; right: 13px; width: 41px; height: 41px; border: 0; border-radius: 50%; background: #e9d5b8; color: #4d3c54; font-size: 25px; line-height: 1; }
+    .dialog h2 { margin: 0 45px 5px 0; color: #593850; font-family: Georgia,"Noto Serif Thai",serif; font-size: 27px; }
+    .dialog .sub { margin: 0 0 17px; color: #75667b; font-size: 13px; line-height: 1.5; }
+    .field { display: grid; gap: 6px; margin: 12px 0; }
+    .field label,.field legend { color: #49384f; font-size: 14px; font-weight: 750; }
+    .field input,.field textarea,.field select { width: 100%; border: 1px solid #c8b59f; border-radius: 10px; padding: 11px 12px; background: #fff; color: #273446; font-size: 15px; }
+    .field textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
+    .field small { color: #7c6a7a; font-size: 12px; }
+    .preview-photo { display: block; max-width: 160px; max-height: 140px; border: 6px solid white; border-bottom-width: 17px; box-shadow: 0 5px 13px #4632494a; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
+    .dialog .primary { box-shadow: none; }
+    .dialog .secondary { background: #e9dcc9; color: #4f4056; border-color: #cbb99e; }
+    .error { min-height: 18px; margin: 8px 0 0; color: #ac2635; font-size: 13px; }
+    .wish-tag { display: inline-block; border-radius: 999px; padding: 5px 10px; background: #dbeef2; color: #286074; font-size: 13px; font-weight: 800; }
+    .wish-message { margin: 16px 0; color: #4b3a50; font-size: 18px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .wish-photo { display: block; max-width: min(100%,300px); max-height: 280px; margin: 16px auto; border: 8px solid white; border-bottom-width: 25px; object-fit: contain; box-shadow: 0 7px 18px #3b344553; transform: rotate(-2deg); }
+    .wish-sender { border-top: 1px solid #ddc8af; padding-top: 11px; color: #806b7e; font-size: 13px; }
+    .search-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 0; padding-top: 13px; border-top: 1px solid #ddc8af; color: #735b70; font-size: 13px; }
+    .search-nav button { border: 1px solid #bfa883; border-radius: 8px; padding: 6px 10px; background: #fffaf0; color: #514058; font-size: 12px; }
+    @media (max-width: 760px) {
+      .header-actions { justify-items: stretch; flex-basis: 100%; }
+      .toolbar { justify-content: stretch; }
+      .search-wrap { max-width: none; }
+      .scene canvas { height: 540px; min-height: 0; }
+    }
+    @media (max-width: 410px) {
+      .shell { padding: 10px; }
+      .scene canvas { height: 455px; }
+      .scene-tip { font-size: 11px; }
+      .toolbar .primary { width: 100%; }
+      .search-wrap { flex-basis: calc(100% - 90px); }
+      .dialog { padding: 21px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="brand-small">Diecast Kingdoms · Christmas 2026</div><h1>ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี</h1><p class="tagline">หนึ่งคำอวยพร หนึ่งประกายบนต้นไม้ของพวกเราทุกคน</p><a class="return-link" href="../../../index.html">กลับสู่แผนที่โลก</a></div>
+      <div class="header-actions">
+        <span id="event-status" class="trial-badge">กำลังเชื่อมต้นไม้ของทุกคน…</span>
+        <form id="search-form" class="toolbar" role="search">
+          <button id="open-form" class="primary" type="button">＋ เขียนคำอวยพร</button>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search" type="search" autocomplete="off" placeholder="ค้นหาคำในคำอวยพร" aria-label="ค้นหาคำในคำอวยพร">
+          </div>
+          <button class="secondary" type="submit">ค้นหา</button>
+        </form>
+      </div>
+    </header>
+    <section class="scene" aria-label="ต้นคริสต์มาสหมุนได้">
+      <canvas id="tree" role="img" aria-label="ต้นคริสต์มาสที่หมุนได้และมีของตกแต่งจากคำอวยพร">เบราว์เซอร์นี้ไม่รองรับภาพต้นไม้แบบโต้ตอบ</canvas>
+      <div class="scene-counter"><span id="scene-count">0</span> คำอวยพร</div>
+      <div id="empty-hint" class="empty-hint">กำลังโหลดคำอวยพรจากทุกคน… ✨</div>
+      <div class="scene-tip">↔ ลากเพื่อหมุน 360° · แตะของตกแต่งเพื่ออ่าน</div>
+    </section>
+    <div class="bottom-row">
+      <div class="kingdom-legend" aria-label="สีประจำห้าอาณาจักร">
+        <span class="blank"><i></i>แบลงค์ไฮม์การ์ด <b id="count-blank">0</b></span><span class="casteria"><i></i>แคสเทเรีย <b id="count-casteria">0</b></span><span class="bascentra"><i></i>เบสเซนตร้า <b id="count-bascentra">0</b></span><span class="machine"><i></i>แมคชีนโพลิส <b id="count-machine">0</b></span><span class="final"><i></i>ไฟนัลธอร์น <b id="count-final">0</b></span>
+      </div>
+      <a class="quiet" href="review.html">🔐 โหมดสภาเมือง</a>
+    </div>
+    <p class="note">สภาจะตรวจข้อความและรูปก่อนขึ้นต้นไม้ หลังอนุมัติ ทุกคนจะอ่านได้ ต้นไม้แสดงของตกแต่งสลับกันเป็นชุดเพื่อให้กดอ่านง่าย และค้นหาคำอวยพรที่อนุมัติแล้วได้ทุกใบ</p>
+  </main>
+  <div id="form-overlay" class="overlay" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <button class="close" type="button" data-close="form" aria-label="ปิด">×</button>
+      <h2 id="form-title">แขวนคำอวยพร</h2>
+      <p class="sub">เลือกอาณาจักรของผู้ส่ง สีลูกประดับจะเป็นสีเมือง ส่วนสัญลักษณ์ให้ต้นไม้สุ่มให้</p>
+      <form id="wish-form">
+        <div class="field"><label for="kingdom">อาณาจักรของผู้ส่ง</label><select id="kingdom" name="kingdom" required><option value="">เลือกอาณาจักรของคุณ</option><option value="blank">แบลงค์ไฮม์การ์ด · ฟ้าหิมะ</option><option value="casteria">แคสเทเรีย · แดงเพลิง</option><option value="bascentra">เบสเซนตร้า · ม่วงชมพู</option><option value="machine">แมคชีนโพลิส · เขียวจักรกล</option><option value="final">ไฟนัลธอร์น · ขาวทอง</option></select></div>
+        <div class="field"><label for="recipient">ส่งถึง</label><input id="recipient" name="recipient" maxlength="60" placeholder="ทุกคน"><small>ถ้าอยากส่งถึงใครเป็นพิเศษ พิมพ์ชื่อคนหรือทีมได้เลย ถ้าเว้นว่างจะส่งถึงทุกคน</small></div>
+        <div class="field"><label for="alias">ฉายาผู้ส่ง (ไม่บังคับ)</label><input id="alias" name="alias" maxlength="40" placeholder="ไม่กรอกก็ส่งแบบไม่ระบุชื่อได้"></div>
+        <div class="field"><label for="message">ข้อความอวยพร</label><textarea id="message" name="message" maxlength="300" required placeholder="เล่าเรื่องดี ๆ ขอบคุณใครสักคน หรือฝากความหวังสำหรับปีหน้า…"></textarea><small><span id="message-length">0</span>/300 ตัวอักษร</small></div>
+        <div class="field"><label for="photo">รูปประกอบ (ไม่บังคับ · 1 รูป)</label><input id="photo" name="photo" type="file" accept="image/*"><small>รูปจะถูกย่อขนาดก่อนส่ง และทุกคนที่เปิดเว็บไซต์จะมองเห็นได้</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
+        <p id="form-error" class="error" role="alert"></p>
+        <div class="form-actions"><button class="secondary" type="button" data-close="form">ยกเลิก</button><button id="submit-wish" class="primary" type="submit">ส่งให้สภาตรวจ ✨</button></div>
+      </form>
+    </section>
+  </div>
+  <div id="wish-overlay" class="overlay" hidden>
+    <article class="dialog" role="dialog" aria-modal="true" aria-labelledby="wish-title">
+      <button class="close" type="button" data-close="wish" aria-label="ปิดคำอวยพร">×</button>
+      <span id="wish-type" class="wish-tag">❄️ เกล็ดหิมะ</span>
+      <h2 id="wish-title">ถึงทุกคน</h2>
+      <p id="wish-pending" class="sub" hidden>คำอวยพรนี้ส่งแล้ว กำลังรอสภาตรวจข้อความและรูปก่อนขึ้นบนต้นไม้ของทุกคน</p>
+      <div id="wish-message" class="wish-message"></div>
+      <img id="wish-photo" class="wish-photo" alt="รูปประกอบคำอวยพร" hidden>
+      <div id="wish-sender" class="wish-sender">จากผู้หวังดีไม่ประสงค์ออกนาม</div>
+      <div id="search-nav" class="search-nav" hidden><button id="search-prev" type="button">← ก่อนหน้า</button><span id="search-position"></span><button id="search-next" type="button">ถัดไป →</button></div>
+    </article>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script>
+  (() => {
+    'use strict';
+    if(sessionStorage.getItem('isAuthorized')!=='true'){
+      window.location.replace('../../../index.html');
+      return;
+    }
+    const SUPABASE_URL = 'https://eixcgphxqghadvabvleu.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpeGNncGh4cWdoYWR2YWJ2bGV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNTc5MzgsImV4cCI6MjEwMTczMzkzOH0.g0EfjSa37R3ruOMb25ugFjg0cuMCm2rloSr1eDhPrYo';
+    const db = window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const PHOTO_BUCKET = 'christmas-wish-photos';
+    const EVENT_START = Date.parse('2026-12-01T00:00:00+07:00');
+    const EVENT_END = Date.parse('2027-01-16T00:00:00+07:00');
+    const REFRESH_MS = 90000;
+    if(window.self!==window.top)document.querySelector('.return-link').hidden=true;
+    const canvas = document.getElementById('tree');
+    const ctx = canvas.getContext('2d');
+    const formOverlay = document.getElementById('form-overlay');
+    const wishOverlay = document.getElementById('wish-overlay');
+    const form = document.getElementById('wish-form');
+    const photoInput = document.getElementById('photo');
+    const photoPreview = document.getElementById('photo-preview');
+    const searchInput = document.getElementById('search');
+    const searchForm = document.getElementById('search-form');
+    const searchNav = document.getElementById('search-nav');
+    const toast = document.getElementById('toast');
+    const ornaments = {
+      snow: {name:'❄️ เกล็ดหิมะ',glyph:'❄'},
+      star: {name:'⭐ ดาว',glyph:'✦'},
+      red: {name:'💗 หัวใจ',glyph:'♥'},
+      violet: {name:'🌸 ดอกไม้',glyph:'✿'},
+      bell: {name:'🔔 ระฆัง',glyph:'🔔'},
+      gift: {name:'🎁 ของขวัญ',glyph:'🎁'},
+      tree: {name:'🎄 ต้นคริสต์มาส',glyph:'🎄'},
+      snowman: {name:'☃️ มนุษย์หิมะ',glyph:'☃'},
+      moon: {name:'🌙 พระจันทร์',glyph:'☾'},
+      crystal: {name:'💎 ผลึกแก้ว',glyph:'◆'},
+      candy: {name:'🍬 ลูกกวาด',glyph:'🍬'},
+      candle: {name:'🕯️ เทียน',glyph:'🕯'},
+      ribbon: {name:'🎀 โบ',glyph:'🎀'},
+      mitten: {name:'🧤 ถุงมือ',glyph:'🧤'},
+      stocking: {name:'🧦 ถุงเท้าของขวัญ',glyph:'🧦'},
+      reindeer: {name:'🦌 กวางเรนเดียร์',glyph:'🦌'},
+      twinkle: {name:'✨ ประกายดาว',glyph:'✧'},
+      comet: {name:'☄️ ดาวหาง',glyph:'☄'},
+      crown: {name:'👑 มงกุฎ',glyph:'♛'},
+      music: {name:'🎵 โน้ตเพลง',glyph:'♫'},
+      lantern: {name:'🏮 โคมไฟ',glyph:'🏮'},
+      dove: {name:'🕊️ นกพิราบ',glyph:'🕊'},
+      key: {name:'🗝️ กุญแจ',glyph:'⚿'},
+      shield: {name:'🛡️ โล่',glyph:'✥'},
+      orb: {name:'🔮 ลูกแก้ว',glyph:'◉'},
+      clover: {name:'🍀 โคลเวอร์',glyph:'♣'},
+      sun: {name:'☀️ ดวงอาทิตย์',glyph:'☼'},
+      book: {name:'📖 คัมภีร์',glyph:'📖'},
+      sleigh: {name:'🛷 เลื่อนซานต้า',glyph:'🛷'},
+      cookie: {name:'🍪 คุกกี้',glyph:'🍪'},
+      holly: {name:'🌿 ใบฮอลลี่',glyph:'🌿'},
+      snowglobe: {name:'🫧 ลูกแก้วหิมะ',glyph:'●'},
+      angel: {name:'👼 นางฟ้า',glyph:'👼'},
+      spark: {name:'💫 ดาวหมุน',glyph:'✩'},
+      parcel: {name:'📦 กล่องพัสดุ',glyph:'📦'},
+      acorn: {name:'🌰 ลูกโอ๊ก',glyph:'🌰'}
+    };
+    const kingdoms = {
+      blank: {name:'แบลงค์ไฮม์การ์ด',light:'#e7f9ff',dark:'#4da6d7'},
+      casteria: {name:'แคสเทเรีย',light:'#ffb1a1',dark:'#d44d43'},
+      bascentra: {name:'เบสเซนตร้า',light:'#f2c4ff',dark:'#a856c8'},
+      machine: {name:'แมคชีนโพลิส',light:'#c8f9d6',dark:'#48aa78'},
+      final: {name:'ไฟนัลธอร์น',light:'#fff9dc',dark:'#c9a653'},
+      legacy: {name:'ยังไม่ระบุอาณาจักร',light:'#f1f4f6',dark:'#8794a4'}
+    };
+    let wishes = [], totalWishes = 0, kingdomCounts = {};
+    let searchMatches = [], searchIndex = 0, searchQuery = '', searchHasMore = false;
+    let rotation = 0;
+    let sparkle = 0;
+    let width = 0, height = 0, scale = 1, centerX = 0, groundY = 0;
+    let hits = [], pointer = null, highlightedId = null, lastFrame = 0, toastTimer = null, previewUrl = null;
+    let loadingWishes = false, firstLoad = true;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function isEventOpen() { return Date.now() >= EVENT_START && Date.now() < EVENT_END; }
+    function applyEventState() {
+      const status = document.getElementById('event-status');
+      const button = document.getElementById('open-form');
+      if(Date.now()<EVENT_START){status.textContent='เริ่ม 1 ธันวาคม 2026 · เวลาไทย';button.disabled=true;}
+      else if(Date.now()>=EVENT_END){status.textContent='กิจกรรมจบแล้ว · อ่านคำอวยพรย้อนหลังได้';button.disabled=true;}
+      else{status.textContent='เปิดให้แขวนคำอวยพรแล้ว ✨';button.disabled=!db;}
+    }
+    function photoUrl(path) {
+      return path && db ? db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl : null;
+    }
+    async function loadWishes() {
+      if(!db || loadingWishes) return;
+      loadingWishes=true;
+      try {
+        const {data,error}=await db.rpc('get_christmas_tree_state',{p_seed:Math.floor(Date.now()/REFRESH_MS)});
+        if(error)throw error;
+        totalWishes=Number(data?.total)||0;
+        kingdomCounts=data?.counts||{};
+        wishes=(data?.rows||[]).map(row=>({id:row.id,kingdom:row.kingdom,recipient:row.recipient,
+          alias:row.sender_alias||'',message:row.message,ornament:row.ornament,
+          photoData:photoUrl(row.photo_path),createdAt:row.created_at}));
+        updateCounters();draw();
+        if(firstLoad && !totalWishes)document.getElementById('empty-hint').textContent='ต้นไม้กำลังรอคำอวยพรใบแรกจากทุกคน ✨';
+        firstLoad=false;
+      }catch(error){
+        console.error('โหลดคำอวยพรไม่สำเร็จ',error);
+        if(firstLoad)document.getElementById('empty-hint').textContent='ยังเชื่อมต้นไม้ไม่ได้ ลองโหลดหน้าใหม่อีกครั้ง';
+        showToast('เชื่อมต้นไม้ไม่สำเร็จ ลองโหลดหน้าใหม่อีกครั้ง');
+      }finally{loadingWishes=false;}
+    }
+    function random(n) {
+      const x = Math.sin(n * 127.1 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    function placedAt(index) {
+      const y = 66 + (index * 97) % 266;
+      return {y:y, radius:153 * (1-y/390) + 7, angle:index * 2.3999632297};
+    }
+    function project(y, angle, radius) {
+      const turn = angle + rotation, z = Math.cos(turn) * radius * scale, x = Math.sin(turn) * radius * scale;
+      const perspective = 1 + z / 900;
+      return {x:centerX + x * perspective, y:groundY - y * scale + z * .11, z:z, perspective:perspective};
+    }
+    function rounded(x,y,w,h,r) { ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth; height = canvas.clientHeight;
+      canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      scale = Math.min(width/360,height/440,1.85);
+      centerX = width/2; groundY = height-65;
+      draw();
+    }
+    function drawBackground() {
+      const n = totalWishes;
+      for(let i=0;i<15+Math.min(n,90);i++) {
+        const x=random(i+13)*width, y=random(i+73)*height*.83;
+        ctx.globalAlpha=.19+random(i+44)*.4;
+        ctx.fillStyle=i%5===0?'#ffe7a4':'#d8f4ff';
+        ctx.beginPath();ctx.arc(x,y,(i%11===0?2.1:.8)*Math.max(.7,scale),0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+      const glow=ctx.createRadialGradient(centerX,groundY-165*scale,18,centerX,groundY-165*scale,280*scale);
+      glow.addColorStop(0,n>=10?'#f9d89036':'#93d7c82a');glow.addColorStop(1,'#7ad6bb00');
+      ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
+      ctx.fillStyle='#d4f0f351';ctx.beginPath();ctx.ellipse(centerX,groundY+7*scale,184*scale,26*scale,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#eefcf0d1';ctx.beginPath();ctx.ellipse(centerX,groundY+10*scale,153*scale,15*scale,0,0,Math.PI*2);ctx.fill();
+      if(n>=40) {
+        const stars=Math.min(40,6+Math.floor((n-40)*.8));
+        for(let i=0;i<stars;i++) {
+          const x=(i%2===0 ? .11+.16*random(i+9) : .73+.17*random(i+19))*width;
+          const y=(.10+.46*random(i+29))*height;
+          const radius=(5+i%3*2)*scale;
+          ctx.save();ctx.translate(x,y);ctx.rotate(i*.41);
+          ctx.globalAlpha=.45+.5*Math.pow(Math.sin(sparkle+i),2);
+          ctx.shadowColor='#fff2b6';ctx.shadowBlur=16*scale;
+          ctx.fillStyle=i%3===0?'#fff0bd':i%3===1?'#c8efff':'#ffe0d7';
+          ctx.beginPath();
+          for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2,r=k%2?radius*.33:radius;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+          ctx.closePath();ctx.fill();ctx.restore();
+        }
+      }
+      if(n>=30) {
+        ctx.save();ctx.globalAlpha=Math.min(.68,.15+(n-30)*.01);ctx.fillStyle='#e2f6ff';
+        for(let i=0;i<Math.min(90,(n-29)*3);i++) {
+          const x=random(i+233)*width,y=(random(i+265)*height+sparkle*4*(1+i%3))%height;
+          ctx.beginPath();ctx.arc(x,y,(i%5===0?2:1)*Math.max(.75,scale),0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      }
+      if(n>=60) {
+        ctx.save();ctx.globalAlpha=Math.min(1,(n-59)/6);ctx.shadowColor='#ffe1a4';ctx.shadowBlur=14*scale;
+        ctx.font=String(25*scale)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('🦌　🛷',width*.72+Math.sin(sparkle*.18)*18*scale,48*scale);
+        ctx.restore();
+      }
+      if(n>=70) {
+        const aurora=ctx.createLinearGradient(0,0,width,0);
+        aurora.addColorStop(0,'#94e7d600');aurora.addColorStop(.5,'#a2dff022');aurora.addColorStop(1,'#f2bed500');
+        ctx.fillStyle=aurora;ctx.fillRect(0,0,width,height*.3);
+      }
+    }
+    function drawTier(bottom,top,radius,seed) {
+      const yBottom=groundY-bottom*scale,yTop=groundY-top*scale,r=radius*scale;
+      ctx.save();ctx.shadowColor='#001e25b0';ctx.shadowBlur=12*scale;ctx.shadowOffsetY=6*scale;
+      const green=ctx.createLinearGradient(centerX-r,yBottom,centerX+r,yBottom);
+      green.addColorStop(0,'#092e39');green.addColorStop(.19,'#145d50');green.addColorStop(.52,'#3b956b');green.addColorStop(.81,'#155b4c');green.addColorStop(1,'#082d38');
+      ctx.fillStyle=green;ctx.beginPath();ctx.moveTo(centerX,yTop);
+      for(let k=1;k<=9;k++){const f=k/9;ctx.lineTo(centerX+r*f,yTop+(yBottom-yTop)*f+(k%2?5:-3)*scale);}
+      for(let k=9;k>=-9;k--){const f=k/9;ctx.lineTo(centerX+r*f,yBottom+(k%2?7:-3)*scale);}
+      for(let k=9;k>=1;k--){const f=k/9;ctx.lineTo(centerX-r*f,yTop+(yBottom-yTop)*f+(k%2?5:-3)*scale);}
+      ctx.closePath();ctx.fill();
+      ctx.save();ctx.clip();
+      const reflected=ctx.createRadialGradient(centerX-r*.28,yTop+(yBottom-yTop)*.46,0,centerX,yTop+(yBottom-yTop)*.58,r*.94);
+      reflected.addColorStop(0,'#d9ffd34a');reflected.addColorStop(.65,'#7fcfa31e');reflected.addColorStop(1,'#001d2400');
+      ctx.fillStyle=reflected;ctx.fillRect(centerX-r,yTop,r*2,yBottom-yTop+12*scale);
+      ctx.restore();ctx.restore();
+      ctx.save();ctx.strokeStyle='#b2e5b05a';ctx.lineCap='round';
+      for(let i=0;i<69;i++){
+        const y=bottom+12+random(seed+i)*Math.max(20,top-bottom-24);
+        const f=(y-bottom)/(top-bottom),rr=radius*(1-f)*(.5+.55*random(seed+i+34));
+        const p=project(y,i*2.39996+seed,rr);
+        if(p.z<-3)continue;
+        ctx.globalAlpha=.16+random(i+seed+77)*.28;ctx.lineWidth=(1+random(i+seed+11))*scale;
+        const dx=(p.x-centerX)*.1;
+        ctx.beginPath();ctx.moveTo(p.x-dx,p.y-5*scale);ctx.lineTo(p.x+dx+6*scale,p.y+3*scale);ctx.stroke();
+      }
+      ctx.restore();
+      if(totalWishes>=30) {
+        ctx.save();ctx.fillStyle='#e9f8f1d4';ctx.shadowColor='#d9faff';ctx.shadowBlur=7*scale;
+        for(let k=-7;k<=7;k+=2){
+          const x=centerX+(k/8)*r,y=yBottom-(Math.abs(k)%3)*2*scale;
+          ctx.beginPath();ctx.ellipse(x,y,7*scale,2.7*scale,0,0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+    function drawGarland(y,radius) {
+      ctx.save();ctx.lineWidth=2.5*scale;ctx.strokeStyle='#f9d782b8';ctx.shadowColor='#ffdc8b';ctx.shadowBlur=7*scale;
+      let drawing=false;ctx.beginPath();
+      for(let i=0;i<=90;i++){
+        const angle=i/90*Math.PI*2,p=project(y+7*Math.sin(angle*2),angle,radius);
+        if(p.z>0){if(!drawing){ctx.moveTo(p.x,p.y);drawing=true;}else ctx.lineTo(p.x,p.y);}
+        else if(drawing){ctx.stroke();ctx.beginPath();drawing=false;}
+      }
+      if(drawing)ctx.stroke();ctx.restore();
+    }
+    function drawTree() {
+      const n=totalWishes;
+      ctx.fillStyle='#765038';rounded(centerX-18*scale,groundY-43*scale,36*scale,55*scale,4*scale);ctx.fill();
+      drawTier(0,198,170,101);drawTier(98,286,130,206);drawTier(207,373,86,307);
+      if(n>=20)drawGarland(128,115);
+      if(n>=40)drawGarland(221,79);
+      if(n>=50)drawGarland(293,45);
+      if(n>=10) {
+        for(let i=0;i<Math.min(130,20+n*2);i++){
+          const y=36+random(i+51)*298,r=149*(1-y/390),p=project(y,i*2.17,r);
+          if(p.z<3)continue;
+          ctx.save();ctx.globalAlpha=.38+.62*Math.pow(Math.sin(sparkle+i*1.7),2);
+          ctx.fillStyle=i%3===0?'#ffe3a4':i%3===1?'#b7f4f0':'#f8b6b5';
+          ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=(n>=40?15:10)*scale;
+          ctx.beginPath();ctx.arc(p.x,p.y,(n>=50?2.8:2.3)*scale,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+      }
+      if(n>=1) {
+        ctx.save();ctx.shadowColor='#fff0a2';ctx.shadowBlur=26*scale;ctx.fillStyle='#ffe387';
+        ctx.font='900 '+String(44*scale)+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('✦',centerX,groundY-370*scale);ctx.restore();
+      }
+      if(n>=20) {
+        for(let i=0;i<Math.min(8,2+Math.floor((n-20)/10)*2);i++){
+          const offsets=[-126,126,-89,91,-49,50,-148,147];
+          const x=centerX+offsets[i]*scale,y=groundY+7*scale-(i%2)*5*scale,s=25*scale;
+          ctx.save();ctx.shadowColor='#031521';ctx.shadowBlur=7*scale;
+          ctx.fillStyle=i%2?'#9b486c':'#b65c4d';rounded(x-s/2,y-s*.7,s,s*.82,3*scale);ctx.fill();
+          ctx.fillStyle='#ffe08c';ctx.fillRect(x-2*scale,y-s*.7,4*scale,s*.82);
+          ctx.fillRect(x-s/2,y-s*.48,s,4*scale);ctx.restore();
+        }
+      }
+      ctx.fillStyle='#173d4ae8';rounded(centerX-85*scale,groundY+2*scale,170*scale,22*scale,7*scale);ctx.fill();
+      ctx.strokeStyle='#f6dc92';ctx.lineWidth=scale;ctx.stroke();
+      ctx.fillStyle='#ffe6a3';ctx.font='700 '+String(11*scale)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('DIECAST KINGDOMS',centerX,groundY+13*scale);
+    }
+    function drawOrnaments() {
+      hits=[];
+      const items=wishes.map((wish,index)=>({wish,index,position:placedAt(index)}));
+      items.sort((a,b)=>project(a.position.y,a.position.angle,a.position.radius).z-project(b.position.y,b.position.angle,b.position.radius).z);
+      for(const item of items) {
+        const p=project(item.position.y,item.position.angle,item.position.radius);
+        if(p.z<4)continue;
+        const theme=ornaments[item.wish.ornament]||ornaments.snow;
+        const color=kingdoms[item.wish.kingdom]||kingdoms.legacy;
+        const radius=(item.wish.ornament==='snow'?13:11)*scale*p.perspective;
+        ctx.save();
+        if(item.wish.id===highlightedId){ctx.strokeStyle='#fff4ae';ctx.lineWidth=3*scale;ctx.shadowColor='#fff0a3';ctx.shadowBlur=20*scale;ctx.beginPath();ctx.arc(p.x,p.y,radius+7*scale,0,Math.PI*2);ctx.stroke();}
+        const fill=ctx.createRadialGradient(p.x-radius*.38,p.y-radius*.48,1,p.x,p.y,radius);
+        fill.addColorStop(0,'#ffffff');fill.addColorStop(.26,color.light);fill.addColorStop(1,color.dark);
+        ctx.shadowColor=color.light;ctx.shadowBlur=12*scale;ctx.fillStyle=fill;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;ctx.strokeStyle='#fff0c7';ctx.lineWidth=1.3*scale;ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font='800 '+String(Math.max(12,radius*1.27))+'px system-ui';
+        ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(theme.glyph,p.x,p.y+1);
+        ctx.restore();
+        hits.push({id:item.wish.id,x:p.x,y:p.y,r:Math.max(21,radius+8)});
+      }
+    }
+    function draw() {
+      if(!width)return;
+      ctx.clearRect(0,0,width,height);
+      drawBackground();drawTree();drawOrnaments();
+    }
+    function updateCounters() {
+      const n=totalWishes;
+      document.getElementById('scene-count').textContent=String(n);
+      document.getElementById('empty-hint').hidden=n>0;
+      for(const city of ['blank','casteria','bascentra','machine','final']) {
+        document.getElementById('count-'+city).textContent=String(kingdomCounts[city]||0);
+      }
+      canvas.setAttribute('aria-label','ต้นคริสต์มาสหมุนได้ มีคำอวยพร '+n+' ใบบนต้น');
+    }
+    function showToast(message) {
+      toast.textContent=message;toast.hidden=false;
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,2800);
+    }
+    function openForm() {
+      if(!isEventOpen()||!db){showToast('ยังไม่เปิดรับคำอวยพรในตอนนี้');return;}
+      formOverlay.hidden=false;
+      document.getElementById('kingdom').focus();
+    }
+    function closeForm() {
+      formOverlay.hidden=true;
+      document.getElementById('open-form').focus();
+    }
+    function renderWish(wish) {
+      if(!wish)return;
+      highlightedId=wish.id;
+      const theme=ornaments[wish.ornament]||ornaments.snow;
+      const city=kingdoms[wish.kingdom]||kingdoms.legacy;
+      document.getElementById('wish-type').textContent=theme.name+' · '+city.name;
+      document.getElementById('wish-title').textContent='ถึง '+(wish.recipient||'ทุกคน');
+      document.getElementById('wish-message').textContent=wish.message;
+      document.getElementById('wish-sender').textContent='จาก '+(wish.alias||'ผู้หวังดีไม่ประสงค์ออกนาม');
+      document.getElementById('wish-pending').hidden=!wish.isPending;
+      const img=document.getElementById('wish-photo');
+      if(wish.photoData){img.src=wish.photoData;img.hidden=false;}else{img.removeAttribute('src');img.hidden=true;}
+      img.onerror=()=>{img.hidden=true;};
+      searchNav.hidden=searchMatches.length<2&&!searchHasMore;
+      document.getElementById('search-position').textContent=searchMatches.length?'ผลการค้นหา '+(searchIndex+1)+(searchHasMore?'+':'/'+searchMatches.length):'';
+    }
+    function openWish(wish,matches) {
+      if(!wish)return;
+      if(!matches)searchHasMore=false;
+      searchMatches=matches||[];
+      searchIndex=searchMatches.findIndex(item=>item.id===wish.id);
+      if(searchIndex<0)searchIndex=0;
+      renderWish(wish);
+      wishOverlay.hidden=false;wishOverlay.querySelector('.close').focus();
+      draw();
+    }
+    function closeWish() {
+      wishOverlay.hidden=true;highlightedId=null;searchMatches=[];
+      searchInput.focus();
+      draw();
+    }
+    function rowToWish(row) {
+      return {id:row.id,kingdom:row.kingdom,recipient:row.recipient,alias:row.sender_alias||'',
+        message:row.message,ornament:row.ornament,photoData:photoUrl(row.photo_path),createdAt:row.created_at};
+    }
+    async function showSearchMatch(direction) {
+      if(!searchMatches.length)return;
+      if(direction>0&&searchIndex===searchMatches.length-1&&searchHasMore){
+        const {data,error}=await db.rpc('search_christmas_wishes',{p_query:searchQuery,p_limit:30,p_offset:searchMatches.length});
+        if(error){showToast('โหลดผลการค้นหาต่อไม่ได้');return;}
+        const next=(data||[]).map(rowToWish);
+        searchMatches.push(...next);searchHasMore=next.length===30;
+      }
+      searchIndex=(searchIndex+direction+searchMatches.length)%searchMatches.length;
+      const wish=searchMatches[searchIndex],index=wishes.findIndex(item=>item.id===wish.id);
+      if(index>=0)rotation=-placedAt(index).angle;
+      renderWish(wish);draw();
+    }
+    async function runSearch(event) {
+      event.preventDefault();
+      const query=searchInput.value.trim();
+      if(query.length<2){showToast('พิมพ์คำค้นหาอย่างน้อย 2 ตัวอักษร');return;}
+      if(!db){showToast('ยังเชื่อมระบบค้นหาไม่ได้');return;}
+      const {data,error}=await db.rpc('search_christmas_wishes',{p_query:query,p_limit:30,p_offset:0});
+      if(error){showToast('ค้นหาไม่สำเร็จ ลองอีกครั้ง');return;}
+      const matches=(data||[]).map(rowToWish);
+      if(!matches.length){showToast('ยังไม่พบคำอวยพรที่มีคำนี้');return;}
+      searchQuery=query;searchHasMore=matches.length===30;
+      const index=wishes.findIndex(item=>item.id===matches[0].id);
+      if(index>=0)rotation=-placedAt(index).angle;
+      openWish(matches[0],matches);
+    }
+    function imageData(file) {
+      return new Promise((resolve,reject)=>{
+        if(!file){resolve(null);return;}
+        if(!file.type.startsWith('image/')){reject(new Error('กรุณาเลือกรูปภาพ'));return;}
+        if(file.size>15*1024*1024){reject(new Error('รูปใหญ่เกินไป กรุณาเลือกรูปไม่เกิน 15 MB'));return;}
+        const image=new Image(), url=URL.createObjectURL(file);
+        image.onload=()=>{
+          URL.revokeObjectURL(url);
+          try{
+            let side=640, quality=.8, result='';
+            const drawScaled=()=>{
+              const ratio=Math.min(1,side/Math.max(image.naturalWidth,image.naturalHeight));
+              const off=document.createElement('canvas');
+              off.width=Math.max(1,Math.round(image.naturalWidth*ratio));
+              off.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+              const context=off.getContext('2d');
+              context.fillStyle='#fff';context.fillRect(0,0,off.width,off.height);
+              context.drawImage(image,0,0,off.width,off.height);
+              return off.toDataURL('image/jpeg',quality);
+            };
+            for(let pass=0;pass<7;pass++){result=drawScaled();if(result.length<120000)break;side=Math.max(300,Math.round(side*.82));quality=Math.max(.5,quality-.055);}
+            if(result.length>=180000)throw new Error('บีบอัดรูปไม่สำเร็จ ลองรูปอื่น');
+            resolve(result);
+          }catch(error){reject(error);}
+        };
+        image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'));};
+        image.src=url;
+      });
+    }
+    document.getElementById('open-form').addEventListener('click',openForm);
+    document.querySelectorAll('[data-close="form"]').forEach(button=>button.addEventListener('click',closeForm));
+    document.querySelectorAll('[data-close="wish"]').forEach(button=>button.addEventListener('click',closeWish));
+    formOverlay.addEventListener('click',event=>{if(event.target===formOverlay)closeForm();});
+    wishOverlay.addEventListener('click',event=>{if(event.target===wishOverlay)closeWish();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!wishOverlay.hidden)closeWish();else if(!formOverlay.hidden)closeForm();}});
+    searchForm.addEventListener('submit',runSearch);
+    document.getElementById('search-prev').addEventListener('click',()=>showSearchMatch(-1));
+    document.getElementById('search-next').addEventListener('click',()=>showSearchMatch(1));
+    document.getElementById('message').addEventListener('input',event=>document.getElementById('message-length').textContent=String(event.target.value.length));
+    photoInput.addEventListener('change',()=>{
+      if(previewUrl)URL.revokeObjectURL(previewUrl);
+      const file=photoInput.files&&photoInput.files[0];
+      if(file){previewUrl=URL.createObjectURL(file);photoPreview.src=previewUrl;photoPreview.hidden=false;}
+      else{previewUrl=null;photoPreview.hidden=true;photoPreview.removeAttribute('src');}
+    });
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const error=document.getElementById('form-error'),submit=document.getElementById('submit-wish');
+      const message=document.getElementById('message').value.trim();
+      error.textContent='';
+      if(!isEventOpen()){error.textContent='กิจกรรมยังไม่เปิดหรือสิ้นสุดแล้ว';return;}
+      if(!db){error.textContent='เชื่อมระบบคำอวยพรไม่ได้ ลองโหลดหน้าใหม่';return;}
+      if(!message){error.textContent='เขียนคำอวยพรสักนิดก่อนแขวนบนต้นไม้';return;}
+      submit.disabled=true;submit.textContent='กำลังแขวนคำอวยพร…';
+      try {
+        const photoData=await imageData(photoInput.files&&photoInput.files[0]);
+        const id=crypto.randomUUID();
+        const photoPath=photoData?'2026/'+id+'.jpg':null;
+        const iconKeys=Object.keys(ornaments);
+        const wish={
+          id:id,
+          ornament:iconKeys[Math.floor(Math.random()*iconKeys.length)],
+          kingdom:document.getElementById('kingdom').value,
+          recipient:document.getElementById('recipient').value.trim()||'ทุกคน',
+          alias:document.getElementById('alias').value.trim(),
+          message:message,
+          photoData:photoData,
+          createdAt:new Date().toISOString(),
+          isPending:true
+        };
+        const {error:insertError}=await db.from('christmas_wishes').insert({
+          id:wish.id,kingdom:wish.kingdom,recipient:wish.recipient,sender_alias:wish.alias,
+          message:wish.message,ornament:wish.ornament,photo_path:photoPath
+        });
+        if(insertError)throw insertError;
+        let photoFailed=false;
+        if(photoData){
+          try{
+            const photoBlob=await (await fetch(photoData)).blob();
+            const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(photoPath,photoBlob,{contentType:'image/jpeg',upsert:false});
+            if(uploadError)throw uploadError;
+          }catch(uploadError){photoFailed=true;console.error('ส่งรูปไม่สำเร็จ',uploadError);}
+        }
+        form.reset();
+        document.getElementById('message-length').textContent='0';
+        if(previewUrl)URL.revokeObjectURL(previewUrl);
+        previewUrl=null;photoPreview.hidden=true;photoPreview.removeAttribute('src');
+        formOverlay.hidden=true;
+        openWish(wish);
+        showToast(photoFailed?'ส่งคำอวยพรแล้ว แต่รูปไม่สำเร็จ · รอตรวจ':'ส่งคำอวยพรแล้ว · รอตรวจก่อนขึ้นต้นไม้ ✨');
+      } catch(problem){error.textContent=problem.message||'บันทึกไม่สำเร็จ ลองอีกครั้ง';}
+      finally{submit.disabled=false;submit.textContent='ส่งให้สภาตรวจ ✨';}
+    });
+    canvas.addEventListener('pointerdown',event=>{
+      pointer={startX:event.clientX,startY:event.clientY,lastX:event.clientX,moved:false};
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove',event=>{
+      if(!pointer)return;
+      const delta=event.clientX-pointer.lastX;pointer.lastX=event.clientX;
+      if(Math.abs(event.clientX-pointer.startX)>5||Math.abs(event.clientY-pointer.startY)>5)pointer.moved=true;
+      if(pointer.moved){rotation+=delta*.012;draw();}
+    });
+    canvas.addEventListener('pointerup',event=>{
+      if(!pointer)return;
+      if(!pointer.moved){
+        const box=canvas.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+        const target=hits.slice().reverse().find(hit=>Math.hypot(hit.x-x,hit.y-y)<hit.r);
+        if(target)openWish(wishes.find(wish=>wish.id===target.id));
+      }
+      pointer=null;
+    });
+    canvas.addEventListener('pointercancel',()=>pointer=null);
+    function animate(now) {
+      if(now-lastFrame>33) {
+        if(formOverlay.hidden&&wishOverlay.hidden) {
+          if(!pointer&&!reducedMotion)rotation+=.0045;
+          sparkle=now/510;draw();
+        }
+        lastFrame=now;
+      }
+      requestAnimationFrame(animate);
+    }
+    updateCounters();
+    new ResizeObserver(resize).observe(canvas);
+    resize();requestAnimationFrame(animate);
+    applyEventState();
+    loadWishes();
+    setInterval(()=>{applyEventState();loadWishes();},REFRESH_MS);
+  })();
+  </script>
+</body>
+</html>
