@@ -2,16 +2,16 @@
 
 ## V3.0.0 — Christmas 2026
 
-- Added Christmas world map art for landscape and portrait screens, with separate day and night scenes based on the supplied original island maps. The five island landmarks and name ribbons remain recognizable; the supplied originals are preserved in Assets/Images/WorldMap for future island-level updates. The seasonal map appears automatically from 1 December 2026 through 15 January 2027, Bangkok time, then returns to the regular videos.
+- Added Christmas world map art for landscape and portrait screens, with separate day and night scenes based on the supplied original island maps. The five island landmarks, island scale, and name ribbons remain recognizable; the supplied originals are preserved in Assets/Images/WorldMap for future island-level updates. Each island now has its own Christmas decorations and tiny villagers, while the daytime sea and sky use a colder overcast winter palette. Layered animated snowfall and a subtle night glow bring movement to the still maps. The seasonal map appears automatically from 1 December 2026 through 15 January 2027, Bangkok time, then returns to the regular videos.
 - Replaced the Special Event waiting screen with “ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี”: a shared rotating Christmas tree for the whole factory. Employees can send a message to anyone or everyone, choose one of five kingdom colors, use an optional alias, and attach one optional photo.
 - Expanded ornaments from six to 36 symbols. Approved wishes unlock lights, garlands, gifts, snowfall, stars, and a sleigh as their total passes milestones. The tree samples ornaments for smooth display; keyword search can reach every approved wish.
 - Added a council-mode approval queue with a separate private passphrase and no email account. Every message and photo stays off the public tree until approved. Rejected or hidden wishes are excluded from public counts and search.
 - Added one Christmas music playlist for the season; the normal five-song playlist returns afterward.
 - Kept the existing project, mission, and Quality x2 systems. The Quality x2 announcement ends at midnight on 1 January 2027, Bangkok time.
 
-### Supabase setup required
+### Supabase setup
 
-Before publishing, follow [CHRISTMAS_2026_SETUP.md](CHRISTMAS_2026_SETUP.md). The migration creates new Christmas-only tables and storage; it does not modify existing project records.
+The production migration has been applied. [CHRISTMAS_2026_SETUP.md](CHRISTMAS_2026_SETUP.md) documents the Christmas-only tables and storage; existing project records were not modified.
 
 ## V2.2.0 — November intermission
 

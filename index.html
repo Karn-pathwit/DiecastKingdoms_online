@@ -110,16 +110,43 @@
         .animate-toggle-badge { animation: toggle-badge 2.5s ease-in-out infinite; }
 
         @keyframes christmas-snow-drift {
-            from { background-position: 0 -160px, 55px -80px; }
-            to { background-position: 35px 600px, 75px 440px; }
+            from { background-position: 0 -160px, 55px -90px; }
+            to { background-position: 38px 640px, 88px 570px; }
+        }
+        @keyframes christmas-snow-near {
+            from { background-position: 28px -210px, 135px -130px; }
+            to { background-position: -35px 640px, 85px 720px; }
+        }
+        @keyframes christmas-aurora-glow {
+            from { opacity: .14; transform: translateX(-2%); }
+            to { opacity: .32; transform: translateX(2%); }
         }
         .christmas-snow {
-            background-image: radial-gradient(circle, #ffffffb8 1.2px, transparent 1.8px), radial-gradient(circle, #e7f9ff9c 1px, transparent 1.6px);
-            background-size: 180px 180px, 110px 110px;
-            opacity: .65;
-            animation: christmas-snow-drift 18s linear infinite;
+            background-image: radial-gradient(circle, #ffffffd9 1.3px, transparent 2px), radial-gradient(circle, #e7f9ffb8 1px, transparent 1.8px);
+            background-size: 160px 175px, 105px 120px;
+            opacity: .8;
+            animation: christmas-snow-drift 15s linear infinite;
         }
-        @media (prefers-reduced-motion: reduce) { .christmas-snow { animation: none; } }
+        .christmas-snow::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, #ffffffdb 2.1px, transparent 3.2px), radial-gradient(circle, #ffffffa6 1.6px, transparent 2.8px);
+            background-size: 260px 270px, 205px 225px;
+            opacity: .58;
+            animation: christmas-snow-near 10s linear infinite;
+        }
+        .christmas-snow.christmas-night::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 62%;
+            background: radial-gradient(ellipse at 50% 0, #b8a9ef91, transparent 68%);
+            mix-blend-mode: screen;
+            animation: christmas-aurora-glow 7s ease-in-out infinite alternate;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .christmas-snow, .christmas-snow::before, .christmas-snow::after { animation: none; }
+        }
 
         /* Mobile Portrait Map Pin alignment for bg_portrait.mp4 */
         @media (max-width: 640px) and (orientation: portrait) {
@@ -4602,8 +4629,8 @@
                 ? (isDayTime ? "Assets/video/bg_portrait_day.mp4?v=20260922" : "Assets/video/bg_portrait_night_v200.mp4")
                 : (isDayTime ? "Assets/video/bg_horizontal_day.mp4?v=20260922" : "Assets/video/bg_horizontal_night_v200.mp4");
             const christmasImageSrc = isMobilePortrait
-                ? (isDayTime ? 'Assets/Images/Seasonal/christmas_2026_portrait.jpg' : 'Assets/Images/Seasonal/christmas_2026_portrait_night.jpg')
-                : (isDayTime ? 'Assets/Images/Seasonal/christmas_2026_horizontal.jpg' : 'Assets/Images/Seasonal/christmas_2026_horizontal_night.jpg');
+                ? (isDayTime ? 'Assets/Images/Seasonal/christmas_2026_portrait.jpg?v=20261130b' : 'Assets/Images/Seasonal/christmas_2026_portrait_night.jpg?v=20261130b')
+                : (isDayTime ? 'Assets/Images/Seasonal/christmas_2026_horizontal.jpg?v=20261130b' : 'Assets/Images/Seasonal/christmas_2026_horizontal_night.jpg?v=20261130b');
 
             return (
                 <div className="relative min-h-screen flex flex-col">
@@ -4625,7 +4652,7 @@
                     >
                         <source src={videoSrc} type="video/mp4" />
                     </video>}
-                    {christmasActive && <div className="christmas-snow fixed inset-0 z-0 pointer-events-none" aria-hidden="true" />}
+                    {christmasActive && currentView === 'worldmap' && <div className={`christmas-snow ${isDayTime ? '' : 'christmas-night'} fixed inset-0 z-0 pointer-events-none`} aria-hidden="true" />}
 
                     {!isAuthorized ? (
                         <LoginGate onLoginSuccess={handleLoginSuccess} />
