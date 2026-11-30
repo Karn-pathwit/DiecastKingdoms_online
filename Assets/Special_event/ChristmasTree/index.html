@@ -123,7 +123,7 @@
         <div class="field"><label for="recipient">ส่งถึง</label><input id="recipient" name="recipient" maxlength="60" placeholder="ทุกคน"><small>ถ้าอยากส่งถึงใครเป็นพิเศษ พิมพ์ชื่อคนหรือทีมได้เลย ถ้าเว้นว่างจะส่งถึงทุกคน</small></div>
         <div class="field"><label for="alias">ฉายาผู้ส่ง (ไม่บังคับ)</label><input id="alias" name="alias" maxlength="40" placeholder="ไม่กรอกก็ส่งแบบไม่ระบุชื่อได้"></div>
         <div class="field"><label for="message">ข้อความอวยพร</label><textarea id="message" name="message" maxlength="300" required placeholder="เล่าเรื่องดี ๆ ขอบคุณใครสักคน หรือฝากความหวังสำหรับปีหน้า…"></textarea><small><span id="message-length">0</span>/300 ตัวอักษร</small></div>
-        <div class="field"><label for="photo">รูปประกอบ (ไม่บังคับ · 1 รูป)</label><input id="photo" name="photo" type="file" accept="image/*"><small>รูปจะถูกย่อขนาดก่อนส่ง และทุกคนที่เปิดเว็บไซต์จะมองเห็นได้</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
+        <div class="field"><label for="photo">รูปประกอบ (ไม่บังคับ · 1 รูป)</label><input id="photo" name="photo" type="file" accept="image/*"><small>รูปจะถูกย่อขนาดก่อนส่ง และทุกคนจะเห็นหลังสภาอนุมัติ</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
         <p id="form-error" class="error" role="alert"></p>
         <div class="form-actions"><button class="secondary" type="button" data-close="form">ยกเลิก</button><button id="submit-wish" class="primary" type="submit">ส่งให้สภาตรวจ ✨</button></div>
       </form>
@@ -601,6 +601,7 @@
             if(uploadError)throw uploadError;
           }catch(uploadError){photoFailed=true;console.error('ส่งรูปไม่สำเร็จ',uploadError);}
         }
+        if(photoFailed)wish.photoData=null;
         form.reset();
         document.getElementById('message-length').textContent='0';
         if(previewUrl)URL.revokeObjectURL(previewUrl);
