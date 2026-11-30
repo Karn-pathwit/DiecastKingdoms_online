@@ -124,6 +124,22 @@ create table if not exists public.christmas_council_settings (
 alter table public.christmas_council_settings enable row level security;
 revoke all on public.christmas_council_settings from public, anon, authenticated;
 
+create or replace function public.set_christmas_council_password(p_secret text)
+returns void
+language plpgsql security definer
+set search_path = public, extensions
+as $$
+begin
+    if p_secret is null or octet_length(p_secret) not between 8 and 72 then
+        raise exception 'รหัสสภาเมืองต้องยาว 8–72 ตัวอักษร';
+    end if;
+    insert into public.christmas_council_settings (singleton, secret_hash)
+    values (true, crypt(p_secret, gen_salt('bf', 10)))
+    on conflict (singleton) do update set secret_hash = excluded.secret_hash;
+end;
+$$;
+revoke all on function public.set_christmas_council_password(text) from public, anon, authenticated;
+
 create or replace function public.generate_christmas_council_password()
 returns text
 language plpgsql security definer
@@ -147,7 +163,7 @@ set search_path = public, extensions
 as $$
     select exists (
         select 1 from public.christmas_council_settings
-        where p_secret is not null and octet_length(p_secret) between 16 and 72
+        where p_secret is not null and octet_length(p_secret) between 8 and 72
           and secret_hash = crypt(p_secret, secret_hash)
     );
 $$;
@@ -236,6 +252,8 @@ create policy "Upload Christmas wish photos"
 
 commit;
 
--- Before publishing, run this once in SQL Editor, then save the returned
--- 32-character council password privately. Rerunning rotates the password:
+-- Before publishing, set a council password in a separate SQL Editor query.
+-- Do not store that query or the password in this repository.
+-- select public.set_christmas_council_password('type-your-private-password-here');
+-- Alternatively, generate a random 32-character password:
 -- select public.generate_christmas_council_password();

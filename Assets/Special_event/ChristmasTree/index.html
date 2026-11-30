@@ -290,6 +290,8 @@
       ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
       ctx.fillStyle='#d4f0f351';ctx.beginPath();ctx.ellipse(centerX,groundY+7*scale,184*scale,26*scale,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#eefcf0d1';ctx.beginPath();ctx.ellipse(centerX,groundY+10*scale,153*scale,15*scale,0,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.fillStyle='#05272a77';ctx.filter='blur('+String(9*scale)+'px)';
+      ctx.beginPath();ctx.ellipse(centerX,groundY+3*scale,115*scale,11*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
       if(n>=40) {
         const stars=Math.min(40,6+Math.floor((n-40)*.8));
         for(let i=0;i<stars;i++) {
@@ -339,6 +341,9 @@
       const reflected=ctx.createRadialGradient(centerX-r*.28,yTop+(yBottom-yTop)*.46,0,centerX,yTop+(yBottom-yTop)*.58,r*.94);
       reflected.addColorStop(0,'#d9ffd34a');reflected.addColorStop(.65,'#7fcfa31e');reflected.addColorStop(1,'#001d2400');
       ctx.fillStyle=reflected;ctx.fillRect(centerX-r,yTop,r*2,yBottom-yTop+12*scale);
+      const lowerShade=ctx.createLinearGradient(0,yTop,0,yBottom);
+      lowerShade.addColorStop(0,'#001e2400');lowerShade.addColorStop(.72,'#001e2400');lowerShade.addColorStop(1,'#00151d70');
+      ctx.fillStyle=lowerShade;ctx.fillRect(centerX-r,yTop,r*2,yBottom-yTop+12*scale);
       ctx.restore();ctx.restore();
       ctx.save();ctx.strokeStyle='#b2e5b05a';ctx.lineCap='round';
       for(let i=0;i<69;i++){
