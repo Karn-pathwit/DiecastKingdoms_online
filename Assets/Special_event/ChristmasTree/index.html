@@ -23,12 +23,8 @@
     .trial-badge { border: 1px solid #f1d59280; border-radius: 999px; padding: 8px 13px; background: #ffd9951f; color: #ffe2a6; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .return-link { display: inline-block; margin-top: 8px; color: #d4edf1; font-size: 13px; text-decoration: underline; }
     .toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
-    .search-form { display: flex; align-items: center; gap: 9px; }
     .primary { min-height: 48px; border: 1px solid #fff1bd; border-radius: 13px; padding: 10px 18px; background: linear-gradient(#ffe69a,#dba34e); color: #332340; font-weight: 850; box-shadow: 0 5px 0 #8c5c2b,0 0 20px #f9d98a55; }
     .secondary { min-height: 42px; border: 1px solid #b5cdd18a; border-radius: 11px; padding: 8px 13px; background: #203b58; color: #f4f0df; font-weight: 650; }
-    .search-wrap { position: relative; flex: 1 1 200px; min-width: 180px; max-width: 320px; }
-    .search-wrap input { width: 100%; height: 47px; border: 1px solid #c6dce3ad; border-radius: 12px; padding: 0 14px 0 38px; background: #f9f7ef; color: #263445; font-size: 15px; }
-    .search-icon { position: absolute; top: 10px; left: 12px; color: #426275; font-size: 24px; pointer-events: none; }
     .scene { position: relative; overflow: hidden; border: 2px solid #d9c17b; border-radius: 24px; background: radial-gradient(ellipse at 50% 40%,#396482 0,#1b3c5a 42%,#0b1a35 83%); box-shadow: 0 18px 45px #02081894,inset 0 0 0 4px #ffffff09; }
     .scene canvas { display: block; width: 100%; height: min(78vh,780px); min-height: 650px; touch-action: none; }
     .scene-tip { position: relative; width: fit-content; max-width: calc(100% - 22px); margin: -2px auto 12px; border: 1px solid #ffffff38; border-radius: 999px; padding: 7px 11px; background: #071931d8; color: #eef6f1; text-align: center; font-size: 12px; pointer-events: none; }
@@ -46,6 +42,8 @@
     .kingdom-legend .machine i { background: #86d6a5; color: #86d6a5; }
     .kingdom-legend .final i { background: #fff0bd; color: #fff0bd; }
     .quiet { border: 0; padding: 7px; background: none; color: #b9d4db; text-align: left; font-size: 12px; text-decoration: underline; }
+    .council-link { display: inline-flex; align-items: center; gap: 6px; }
+    .pending-dot { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #e83d49; color: white; font-size: 12px; font-weight: 900; text-decoration: none; box-shadow: 0 0 0 2px #0b1a35,0 0 12px #ff4b6d; }
     .note { margin: 16px 2px 3px; color: #b8cad1; font-size: 12px; line-height: 1.5; }
     .toast { position: fixed; z-index: 25; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100vw - 30px); border: 1px solid #ffe5a2; border-radius: 12px; padding: 11px 17px; background: #133f4b; color: #fff4d4; box-shadow: 0 10px 30px #0008; font-size: 14px; }
     .overlay { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: #050d20dc; backdrop-filter: blur(5px); }
@@ -69,15 +67,12 @@
     .wish-message { margin: 16px 0; color: #4b3a50; font-size: 18px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
     .wish-photo { display: block; max-width: min(100%,300px); max-height: 280px; margin: 16px auto; border: 8px solid white; border-bottom-width: 25px; object-fit: contain; box-shadow: 0 7px 18px #3b344553; transform: rotate(-2deg); }
     .wish-sender { border-top: 1px solid #ddc8af; padding-top: 11px; color: #806b7e; font-size: 13px; }
-    .search-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 0; padding-top: 13px; border-top: 1px solid #ddc8af; color: #735b70; font-size: 13px; }
-    .search-nav button { border: 1px solid #bfa883; border-radius: 8px; padding: 6px 10px; background: #fffaf0; color: #514058; font-size: 12px; }
+    .submit-note { margin: 11px 2px 0; color: #75667b; font-size: 12px; line-height: 1.5; text-align: right; }
     @media (max-width: 760px) {
       .header-actions { justify-items: stretch; flex-basis: 100%; }
       .toolbar { justify-content: stretch; }
       .toolbar .primary { width: 100%; }
-      .search-form { display: none; }
       .kingdom-legend { display: none; }
-      .search-wrap { max-width: none; }
       .scene canvas { height: 540px; min-height: 0; }
     }
     @media (max-width: 410px) {
@@ -85,7 +80,6 @@
       .scene canvas { height: 455px; }
       .scene-tip { font-size: 11px; }
       .toolbar .primary { width: 100%; }
-      .search-wrap { flex-basis: calc(100% - 90px); }
       .dialog { padding: 21px 16px; }
     }
   </style>
@@ -98,13 +92,6 @@
         <span id="event-status" class="trial-badge">กำลังเชื่อมต้นไม้ของทุกคน…</span>
         <div class="toolbar">
           <button id="open-form" class="primary" type="button">＋ เขียนคำอวยพร</button>
-          <form id="search-form" class="search-form" role="search">
-            <div class="search-wrap">
-              <span class="search-icon" aria-hidden="true">⌕</span>
-              <input id="search" type="search" autocomplete="off" placeholder="ค้นหาคำในคำอวยพร" aria-label="ค้นหาคำในคำอวยพร">
-            </div>
-            <button class="secondary" type="submit">ค้นหา</button>
-          </form>
         </div>
       </div>
     </header>
@@ -119,7 +106,7 @@
         <strong>สีลูกประดับ:</strong>
         <span class="blank"><i></i>แบลงค์ไฮม์การ์ด <b id="count-blank">0</b></span><span class="casteria"><i></i>แคสเทเรีย <b id="count-casteria">0</b></span><span class="bascentra"><i></i>เบสเซนตร้า <b id="count-bascentra">0</b></span><span class="machine"><i></i>แมคชีนโพลิส <b id="count-machine">0</b></span><span class="final"><i></i>ไฟนัลธอร์น <b id="count-final">0</b></span>
       </div>
-      <a class="quiet" href="review.html">🔐 โหมดสภาเมือง</a>
+      <a id="council-link" class="quiet council-link" href="review.html">🔐 โหมดสภาเมือง <span id="pending-dot" class="pending-dot" aria-label="มีคำอวยพรรอสภาตรวจ" hidden>!</span></a>
     </div>
     <p class="note">สภาจะตรวจข้อความและรูปก่อนขึ้นต้นไม้ หลังอนุมัติ ทุกคนแตะลูกประดับเพื่ออ่านคำอวยพรได้</p>
   </main>
@@ -127,18 +114,19 @@
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="form-title">
       <button class="close" type="button" data-close="form" aria-label="ปิด">×</button>
       <h2 id="form-title" tabindex="-1">แขวนคำอวยพร</h2>
-      <p class="sub">เขียนคำอวยพรได้เลย ต้นไม้จะสุ่มสีและของตกแต่งให้ หรือกดตัวเลือกเพิ่มเติมหากอยากเลือกเอง</p>
+      <p class="sub">เขียนคำอวยพรและแนบรูปได้เลย ต้นไม้จะสุ่มสีและของตกแต่งให้</p>
       <form id="wish-form">
         <div class="field"><label for="message">ข้อความอวยพร</label><textarea id="message" name="message" maxlength="300" required placeholder="เล่าเรื่องดี ๆ ขอบคุณใครสักคน หรือฝากความหวังสำหรับปีหน้า…"></textarea><small><span id="message-length">0</span>/300 ตัวอักษร</small></div>
+        <div class="field"><label for="photo">📷 แนบรูปประกอบ (ไม่บังคับ · 1 รูป)</label><input id="photo" name="photo" type="file" accept="image/*"><small>แนบรูปได้ด้วยนะ ทุกคนจะเห็นหลังสภาตรวจและอนุมัติ</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
         <details id="more-options" class="more-options">
-          <summary>เพิ่มรูป เลือกสี หรือระบุผู้รับ (ไม่บังคับ)</summary>
+          <summary>ชื่อผู้ส่ง ส่งถึงใคร หรือเลือกสี (ไม่บังคับ)</summary>
           <div class="field"><label for="recipient">ส่งถึง</label><input id="recipient" name="recipient" maxlength="60" placeholder="ทุกคน"><small>เว้นว่างเพื่อส่งถึงทุกคน หรือพิมพ์ชื่อคนหรือทีม</small></div>
           <div class="field"><label for="alias">ฉายาผู้ส่ง</label><input id="alias" name="alias" maxlength="40" placeholder="เว้นว่างเพื่อส่งแบบไม่ระบุชื่อ"></div>
-          <div class="field"><label for="photo">รูปประกอบ · 1 รูป</label><input id="photo" name="photo" type="file" accept="image/*"><small>รูปจะถูกย่อขนาดก่อนส่ง และทุกคนจะเห็นหลังสภาอนุมัติ</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
           <div class="field"><label for="kingdom">สีลูกประดับ</label><select id="kingdom" name="kingdom"><option value="">🎲 สุ่มสีอาณาจักรให้</option><option value="blank">แบลงค์ไฮม์การ์ด · ฟ้าหิมะ</option><option value="casteria">แคสเทเรีย · แดงเพลิง</option><option value="bascentra">เบสเซนตร้า · ม่วงชมพู</option><option value="machine">แมคชีนโพลิส · เขียวจักรกล</option><option value="final">ไฟนัลธอร์น · ขาวทอง</option></select><small>สีที่สุ่มเป็นของตกแต่ง ไม่ได้ระบุว่าผู้ส่งสังกัดอาณาจักรนั้น</small></div>
         </details>
         <p id="form-error" class="error" role="alert"></p>
-        <div class="form-actions"><button class="secondary" type="button" data-close="form">ยกเลิก</button><button id="submit-wish" class="primary" type="submit">ส่งให้สภาตรวจ ✨</button></div>
+        <div class="form-actions"><button class="secondary" type="button" data-close="form">ยกเลิก</button><button id="submit-wish" class="primary" type="submit">ส่งคำอวยพรแขวนบนต้นไม้ ✨</button></div>
+        <p class="submit-note">คำอวยพรจะปรากฏบนต้นไม้หลังสภาตรวจและอนุมัติ</p>
       </form>
     </section>
   </div>
@@ -151,7 +139,6 @@
       <div id="wish-message" class="wish-message"></div>
       <img id="wish-photo" class="wish-photo" alt="รูปประกอบคำอวยพร" hidden>
       <div id="wish-sender" class="wish-sender">จากผู้หวังดีไม่ประสงค์ออกนาม</div>
-      <div id="search-nav" class="search-nav" hidden><button id="search-prev" type="button">← ก่อนหน้า</button><span id="search-position"></span><button id="search-next" type="button">ถัดไป →</button></div>
     </article>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -177,9 +164,7 @@
     const form = document.getElementById('wish-form');
     const photoInput = document.getElementById('photo');
     const photoPreview = document.getElementById('photo-preview');
-    const searchInput = document.getElementById('search');
-    const searchForm = document.getElementById('search-form');
-    const searchNav = document.getElementById('search-nav');
+    const pendingDot = document.getElementById('pending-dot');
     const toast = document.getElementById('toast');
     const ornaments = {
       snow: {name:'❄️ เกล็ดหิมะ',glyph:'❄'},
@@ -227,8 +212,14 @@
       final: {name:'ไฟนัลธอร์น',light:'#fff9dc',dark:'#c9a653'},
       legacy: {name:'ยังไม่ระบุอาณาจักร',light:'#f1f4f6',dark:'#8794a4'}
     };
+    const ornamentTones = {
+      blank: [['#f1fdff','#5aa6e9'],['#d4fff9','#3bbac7'],['#ffffff','#8cb5d8'],['#eeeaff','#8b9ae0']],
+      casteria: [['#ffe1c9','#e85c46'],['#fff0ad','#ed8738'],['#ffd5de','#db5579'],['#ffe7c5','#df7464']],
+      bascentra: [['#f9d9ff','#a35be1'],['#ffe2f6','#d262be'],['#f5d6ff','#bf69f4'],['#ffe0ef','#e177aa']],
+      machine: [['#e4ffdc','#4db77a'],['#e2fff1','#42bbaa'],['#f1ffb6','#94ba48'],['#d8fff7','#3a9c8f']],
+      final: [['#fff9d6','#d8ae51'],['#fffdf0','#c7bb8a'],['#ffe9c7','#dda069'],['#fff6df','#e0ba81']]
+    };
     let wishes = [], totalWishes = 0, kingdomCounts = {};
-    let searchMatches = [], searchIndex = 0, searchQuery = '', searchHasMore = false;
     let rotation = 0;
     let sparkle = 0;
     let width = 0, height = 0, scale = 1, centerX = 0, groundY = 0;
@@ -254,6 +245,9 @@
         if(error)throw error;
         totalWishes=Number(data?.total)||0;
         kingdomCounts=data?.counts||{};
+        const pendingCount=Number(data?.pending)||0;
+        pendingDot.hidden=pendingCount===0;
+        document.getElementById('council-link').title=pendingCount?`มีคำอวยพร ${pendingCount} ใบรอสภาตรวจ`:'';
         wishes=(data?.rows||[]).map(row=>({id:row.id,kingdom:row.kingdom,recipient:row.recipient,
           alias:row.sender_alias||'',message:row.message,ornament:row.ornament,
           photoData:photoUrl(row.photo_path),createdAt:row.created_at}));
@@ -339,6 +333,21 @@
         aurora.addColorStop(0,'#94e7d600');aurora.addColorStop(.5,'#a2dff022');aurora.addColorStop(1,'#f2bed500');
         ctx.fillStyle=aurora;ctx.fillRect(0,0,width,height*.3);
       }
+      if(n>=100) {
+        for(let burst=0;burst<Math.min(4,2+Math.floor((n-100)/50));burst++) {
+          const x=width*(burst%2?.82:.18),y=height*(.12+.11*Math.floor(burst/2));
+          ctx.save();ctx.translate(x,y);ctx.rotate(sparkle*.12*(burst%2?1:-1));
+          ctx.strokeStyle=burst%2?'#ffcfb2':'#b9f7ed';ctx.lineWidth=1.5*scale;
+          ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10*scale;
+          ctx.globalAlpha=.35+.35*Math.pow(Math.sin(sparkle*.45+burst),2);
+          for(let ray=0;ray<12;ray++) {
+            const angle=ray*Math.PI/6;
+            ctx.beginPath();ctx.moveTo(Math.cos(angle)*10*scale,Math.sin(angle)*10*scale);
+            ctx.lineTo(Math.cos(angle)*24*scale,Math.sin(angle)*24*scale);ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
     }
     function drawTier(bottom,top,radius,seed) {
       const yBottom=groundY-bottom*scale,yTop=groundY-top*scale,r=radius*scale;
@@ -378,8 +387,8 @@
         ctx.restore();
       }
     }
-    function drawGarland(y,radius) {
-      ctx.save();ctx.lineWidth=2.5*scale;ctx.strokeStyle='#f9d782b8';ctx.shadowColor='#ffdc8b';ctx.shadowBlur=7*scale;
+    function drawGarland(y,radius,color='#f9d782') {
+      ctx.save();ctx.lineWidth=2.5*scale;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=7*scale;
       let drawing=false;ctx.beginPath();
       for(let i=0;i<=90;i++){
         const angle=i/90*Math.PI*2,p=project(y+7*Math.sin(angle*2),angle,radius);
@@ -395,12 +404,14 @@
       if(n>=20)drawGarland(128,115);
       if(n>=40)drawGarland(221,79);
       if(n>=50)drawGarland(293,45);
+      if(n>=75)drawGarland(77,144,'#f2b6ea');
+      if(n>=125)drawGarland(254,60,'#9cebd9');
       if(n>=10) {
-        for(let i=0;i<Math.min(130,20+n*2);i++){
+        for(let i=0;i<Math.min(230,20+n*2);i++){
           const y=36+random(i+51)*298,r=149*(1-y/390),p=project(y,i*2.17,r);
           if(p.z<3)continue;
           ctx.save();ctx.globalAlpha=.38+.62*Math.pow(Math.sin(sparkle+i*1.7),2);
-          ctx.fillStyle=i%3===0?'#ffe3a4':i%3===1?'#b7f4f0':'#f8b6b5';
+          ctx.fillStyle=['#ffe3a4','#b7f4f0','#f8b6b5','#dfbfff','#caffb7'][i%5];
           ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=(n>=40?15:10)*scale;
           ctx.beginPath();ctx.arc(p.x,p.y,(n>=50?2.8:2.3)*scale,0,Math.PI*2);ctx.fill();ctx.restore();
         }
@@ -433,7 +444,10 @@
         const p=project(item.position.y,item.position.angle,item.position.radius);
         if(p.z<4)continue;
         const theme=ornaments[item.wish.ornament]||ornaments.snow;
-        const color=kingdoms[item.wish.kingdom]||kingdoms.legacy;
+        const palette=ornamentTones[item.wish.kingdom];
+        const shade=Number.parseInt(item.wish.id.replace(/-/g,'').slice(0,8),16)%4;
+        const tone=palette?.[shade];
+        const color=tone?{light:tone[0],dark:tone[1]}:kingdoms.legacy;
         const radius=(item.wish.ornament==='snow'?13:11)*scale*p.perspective;
         ctx.save();
         if(item.wish.id===highlightedId){ctx.strokeStyle='#fff4ae';ctx.lineWidth=3*scale;ctx.shadowColor='#fff0a3';ctx.shadowBlur=20*scale;ctx.beginPath();ctx.arc(p.x,p.y,radius+7*scale,0,Math.PI*2);ctx.stroke();}
@@ -487,15 +501,9 @@
       const img=document.getElementById('wish-photo');
       if(wish.photoData){img.src=wish.photoData;img.hidden=false;}else{img.removeAttribute('src');img.hidden=true;}
       img.onerror=()=>{img.hidden=true;};
-      searchNav.hidden=searchMatches.length<2&&!searchHasMore;
-      document.getElementById('search-position').textContent=searchMatches.length?'ผลการค้นหา '+(searchIndex+1)+(searchHasMore?'+':'/'+searchMatches.length):'';
     }
-    function openWish(wish,matches) {
+    function openWish(wish) {
       if(!wish)return;
-      if(!matches)searchHasMore=false;
-      searchMatches=matches||[];
-      searchIndex=searchMatches.findIndex(item=>item.id===wish.id);
-      if(searchIndex<0)searchIndex=0;
       renderWish(wish);
       wishOverlay.hidden=false;
       if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
@@ -503,40 +511,9 @@
       draw();
     }
     function closeWish() {
-      wishOverlay.hidden=true;highlightedId=null;searchMatches=[];
+      wishOverlay.hidden=true;highlightedId=null;
       document.getElementById('open-form').focus({preventScroll:true});
       draw();
-    }
-    function rowToWish(row) {
-      return {id:row.id,kingdom:row.kingdom,recipient:row.recipient,alias:row.sender_alias||'',
-        message:row.message,ornament:row.ornament,photoData:photoUrl(row.photo_path),createdAt:row.created_at};
-    }
-    async function showSearchMatch(direction) {
-      if(!searchMatches.length)return;
-      if(direction>0&&searchIndex===searchMatches.length-1&&searchHasMore){
-        const {data,error}=await db.rpc('search_christmas_wishes',{p_query:searchQuery,p_limit:30,p_offset:searchMatches.length});
-        if(error){showToast('โหลดผลการค้นหาต่อไม่ได้');return;}
-        const next=(data||[]).map(rowToWish);
-        searchMatches.push(...next);searchHasMore=next.length===30;
-      }
-      searchIndex=(searchIndex+direction+searchMatches.length)%searchMatches.length;
-      const wish=searchMatches[searchIndex],index=wishes.findIndex(item=>item.id===wish.id);
-      if(index>=0)rotation=-placedAt(index).angle;
-      renderWish(wish);draw();
-    }
-    async function runSearch(event) {
-      event.preventDefault();
-      const query=searchInput.value.trim();
-      if(query.length<2){showToast('พิมพ์คำค้นหาอย่างน้อย 2 ตัวอักษร');return;}
-      if(!db){showToast('ยังเชื่อมระบบค้นหาไม่ได้');return;}
-      const {data,error}=await db.rpc('search_christmas_wishes',{p_query:query,p_limit:30,p_offset:0});
-      if(error){showToast('ค้นหาไม่สำเร็จ ลองอีกครั้ง');return;}
-      const matches=(data||[]).map(rowToWish);
-      if(!matches.length){showToast('ยังไม่พบคำอวยพรที่มีคำนี้');return;}
-      searchQuery=query;searchHasMore=matches.length===30;
-      const index=wishes.findIndex(item=>item.id===matches[0].id);
-      if(index>=0)rotation=-placedAt(index).angle;
-      openWish(matches[0],matches);
     }
     function imageData(file) {
       return new Promise((resolve,reject)=>{
@@ -573,9 +550,6 @@
     formOverlay.addEventListener('click',event=>{if(event.target===formOverlay)closeForm();});
     wishOverlay.addEventListener('click',event=>{if(event.target===wishOverlay)closeWish();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!wishOverlay.hidden)closeWish();else if(!formOverlay.hidden)closeForm();}});
-    searchForm.addEventListener('submit',runSearch);
-    document.getElementById('search-prev').addEventListener('click',()=>showSearchMatch(-1));
-    document.getElementById('search-next').addEventListener('click',()=>showSearchMatch(1));
     document.getElementById('message').addEventListener('input',event=>document.getElementById('message-length').textContent=String(event.target.value.length));
     photoInput.addEventListener('change',()=>{
       if(previewUrl)URL.revokeObjectURL(previewUrl);
@@ -631,7 +605,7 @@
         openWish(wish);
         showToast(photoFailed?'ส่งคำอวยพรแล้ว แต่รูปไม่สำเร็จ · รอตรวจ':'ส่งคำอวยพรแล้ว · รอตรวจก่อนขึ้นต้นไม้ ✨');
       } catch(problem){error.textContent=problem.message||'บันทึกไม่สำเร็จ ลองอีกครั้ง';}
-      finally{submit.disabled=false;submit.textContent='ส่งให้สภาตรวจ ✨';}
+      finally{submit.disabled=false;submit.textContent='ส่งคำอวยพรแขวนบนต้นไม้ ✨';}
     });
     canvas.addEventListener('pointerdown',event=>{
       pointer={startX:event.clientX,startY:event.clientY,lastX:event.clientX,moved:false};
@@ -668,6 +642,7 @@
     resize();requestAnimationFrame(animate);
     applyEventState();
     loadWishes();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWishes();});
     setInterval(()=>{applyEventState();loadWishes();},REFRESH_MS);
   })();
   </script>

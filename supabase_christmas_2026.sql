@@ -68,6 +68,7 @@ as $$
     )
     select jsonb_build_object(
         'total', (select count(*) from approved),
+        'pending', (select count(*) from public.christmas_wishes where status = 'pending'),
         'counts', coalesce((
             select jsonb_object_agg(kingdom, n)
             from (select kingdom, count(*) as n from approved group by kingdom) c
