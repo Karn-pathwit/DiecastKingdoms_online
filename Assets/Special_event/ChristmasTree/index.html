@@ -23,6 +23,7 @@
     .trial-badge { border: 1px solid #f1d59280; border-radius: 999px; padding: 8px 13px; background: #ffd9951f; color: #ffe2a6; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .return-link { display: inline-block; margin-top: 8px; color: #d4edf1; font-size: 13px; text-decoration: underline; }
     .toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+    .search-form { display: flex; align-items: center; gap: 9px; }
     .primary { min-height: 48px; border: 1px solid #fff1bd; border-radius: 13px; padding: 10px 18px; background: linear-gradient(#ffe69a,#dba34e); color: #332340; font-weight: 850; box-shadow: 0 5px 0 #8c5c2b,0 0 20px #f9d98a55; }
     .secondary { min-height: 42px; border: 1px solid #b5cdd18a; border-radius: 11px; padding: 8px 13px; background: #203b58; color: #f4f0df; font-weight: 650; }
     .search-wrap { position: relative; flex: 1 1 200px; min-width: 180px; max-width: 320px; }
@@ -35,6 +36,7 @@
     .empty-hint { position: absolute; top: 57px; left: 18px; max-width: 255px; border: 1px solid #d8c08380; border-radius: 10px; padding: 10px 12px; background: #0c2544c7; color: #ecdcb7; font-size: 13px; line-height: 1.5; pointer-events: none; }
     .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 13px 4px 0; }
     .kingdom-legend { display: flex; gap: 7px 16px; flex-wrap: wrap; color: #d6e4e8; font-size: 12px; }
+    .kingdom-legend strong { color: #ffe6a5; }
     .kingdom-legend span { white-space: nowrap; }
     .kingdom-legend b { color: #afc5cc; font-weight: 500; }
     .kingdom-legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; box-shadow: 0 0 8px currentColor; vertical-align: -1px; }
@@ -56,6 +58,8 @@
     .field input,.field textarea,.field select { width: 100%; border: 1px solid #c8b59f; border-radius: 10px; padding: 11px 12px; background: #fff; color: #273446; font-size: 15px; }
     .field textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
     .field small { color: #7c6a7a; font-size: 12px; }
+    .more-options { margin-top: 16px; border: 1px solid #d8c5ac; border-radius: 12px; padding: 10px 13px; background: #fffaf1; }
+    .more-options summary { color: #593850; font-size: 14px; font-weight: 750; cursor: pointer; }
     .preview-photo { display: block; max-width: 160px; max-height: 140px; border: 6px solid white; border-bottom-width: 17px; box-shadow: 0 5px 13px #4632494a; }
     .form-actions { display: flex; justify-content: flex-end; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
     .dialog .primary { box-shadow: none; }
@@ -70,6 +74,9 @@
     @media (max-width: 760px) {
       .header-actions { justify-items: stretch; flex-basis: 100%; }
       .toolbar { justify-content: stretch; }
+      .toolbar .primary { width: 100%; }
+      .search-form { display: none; }
+      .kingdom-legend { display: none; }
       .search-wrap { max-width: none; }
       .scene canvas { height: 540px; min-height: 0; }
     }
@@ -89,14 +96,16 @@
       <div class="brand"><div class="brand-small">Diecast Kingdoms · Christmas 2026</div><h1>ต้นอธิษฐานมหัศจรรย์ส่งท้ายปี</h1><p class="tagline">หนึ่งคำอวยพร หนึ่งประกายบนต้นไม้ของพวกเราทุกคน</p><a class="return-link" href="../../../index.html">กลับสู่แผนที่โลก</a></div>
       <div class="header-actions">
         <span id="event-status" class="trial-badge">กำลังเชื่อมต้นไม้ของทุกคน…</span>
-        <form id="search-form" class="toolbar" role="search">
+        <div class="toolbar">
           <button id="open-form" class="primary" type="button">＋ เขียนคำอวยพร</button>
-          <div class="search-wrap">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="search" type="search" autocomplete="off" placeholder="ค้นหาคำในคำอวยพร" aria-label="ค้นหาคำในคำอวยพร">
-          </div>
-          <button class="secondary" type="submit">ค้นหา</button>
-        </form>
+          <form id="search-form" class="search-form" role="search">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="search" type="search" autocomplete="off" placeholder="ค้นหาคำในคำอวยพร" aria-label="ค้นหาคำในคำอวยพร">
+            </div>
+            <button class="secondary" type="submit">ค้นหา</button>
+          </form>
+        </div>
       </div>
     </header>
     <section class="scene" aria-label="ต้นคริสต์มาสหมุนได้">
@@ -106,24 +115,28 @@
       <div class="scene-tip">↔ ลากเพื่อหมุน 360° · แตะของตกแต่งเพื่ออ่าน</div>
     </section>
     <div class="bottom-row">
-      <div class="kingdom-legend" aria-label="สีประจำห้าอาณาจักร">
+      <div class="kingdom-legend" aria-label="จำนวนลูกประดับแยกตามสีอาณาจักร">
+        <strong>สีลูกประดับ:</strong>
         <span class="blank"><i></i>แบลงค์ไฮม์การ์ด <b id="count-blank">0</b></span><span class="casteria"><i></i>แคสเทเรีย <b id="count-casteria">0</b></span><span class="bascentra"><i></i>เบสเซนตร้า <b id="count-bascentra">0</b></span><span class="machine"><i></i>แมคชีนโพลิส <b id="count-machine">0</b></span><span class="final"><i></i>ไฟนัลธอร์น <b id="count-final">0</b></span>
       </div>
       <a class="quiet" href="review.html">🔐 โหมดสภาเมือง</a>
     </div>
-    <p class="note">สภาจะตรวจข้อความและรูปก่อนขึ้นต้นไม้ หลังอนุมัติ ทุกคนจะอ่านได้ ต้นไม้แสดงของตกแต่งสลับกันเป็นชุดเพื่อให้กดอ่านง่าย และค้นหาคำอวยพรที่อนุมัติแล้วได้ทุกใบ</p>
+    <p class="note">สภาจะตรวจข้อความและรูปก่อนขึ้นต้นไม้ หลังอนุมัติ ทุกคนแตะลูกประดับเพื่ออ่านคำอวยพรได้</p>
   </main>
   <div id="form-overlay" class="overlay" hidden>
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="form-title">
       <button class="close" type="button" data-close="form" aria-label="ปิด">×</button>
-      <h2 id="form-title">แขวนคำอวยพร</h2>
-      <p class="sub">เลือกอาณาจักรของผู้ส่ง สีลูกประดับจะเป็นสีเมือง ส่วนสัญลักษณ์ให้ต้นไม้สุ่มให้</p>
+      <h2 id="form-title" tabindex="-1">แขวนคำอวยพร</h2>
+      <p class="sub">เขียนคำอวยพรได้เลย ต้นไม้จะสุ่มสีและของตกแต่งให้ หรือกดตัวเลือกเพิ่มเติมหากอยากเลือกเอง</p>
       <form id="wish-form">
-        <div class="field"><label for="kingdom">อาณาจักรของผู้ส่ง</label><select id="kingdom" name="kingdom" required><option value="">เลือกอาณาจักรของคุณ</option><option value="blank">แบลงค์ไฮม์การ์ด · ฟ้าหิมะ</option><option value="casteria">แคสเทเรีย · แดงเพลิง</option><option value="bascentra">เบสเซนตร้า · ม่วงชมพู</option><option value="machine">แมคชีนโพลิส · เขียวจักรกล</option><option value="final">ไฟนัลธอร์น · ขาวทอง</option></select></div>
-        <div class="field"><label for="recipient">ส่งถึง</label><input id="recipient" name="recipient" maxlength="60" placeholder="ทุกคน"><small>ถ้าอยากส่งถึงใครเป็นพิเศษ พิมพ์ชื่อคนหรือทีมได้เลย ถ้าเว้นว่างจะส่งถึงทุกคน</small></div>
-        <div class="field"><label for="alias">ฉายาผู้ส่ง (ไม่บังคับ)</label><input id="alias" name="alias" maxlength="40" placeholder="ไม่กรอกก็ส่งแบบไม่ระบุชื่อได้"></div>
         <div class="field"><label for="message">ข้อความอวยพร</label><textarea id="message" name="message" maxlength="300" required placeholder="เล่าเรื่องดี ๆ ขอบคุณใครสักคน หรือฝากความหวังสำหรับปีหน้า…"></textarea><small><span id="message-length">0</span>/300 ตัวอักษร</small></div>
-        <div class="field"><label for="photo">รูปประกอบ (ไม่บังคับ · 1 รูป)</label><input id="photo" name="photo" type="file" accept="image/*"><small>รูปจะถูกย่อขนาดก่อนส่ง และทุกคนจะเห็นหลังสภาอนุมัติ</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
+        <details id="more-options" class="more-options">
+          <summary>เพิ่มรูป เลือกสี หรือระบุผู้รับ (ไม่บังคับ)</summary>
+          <div class="field"><label for="recipient">ส่งถึง</label><input id="recipient" name="recipient" maxlength="60" placeholder="ทุกคน"><small>เว้นว่างเพื่อส่งถึงทุกคน หรือพิมพ์ชื่อคนหรือทีม</small></div>
+          <div class="field"><label for="alias">ฉายาผู้ส่ง</label><input id="alias" name="alias" maxlength="40" placeholder="เว้นว่างเพื่อส่งแบบไม่ระบุชื่อ"></div>
+          <div class="field"><label for="photo">รูปประกอบ · 1 รูป</label><input id="photo" name="photo" type="file" accept="image/*"><small>รูปจะถูกย่อขนาดก่อนส่ง และทุกคนจะเห็นหลังสภาอนุมัติ</small><img id="photo-preview" class="preview-photo" alt="รูปที่เลือก" hidden></div>
+          <div class="field"><label for="kingdom">สีลูกประดับ</label><select id="kingdom" name="kingdom"><option value="">🎲 สุ่มสีอาณาจักรให้</option><option value="blank">แบลงค์ไฮม์การ์ด · ฟ้าหิมะ</option><option value="casteria">แคสเทเรีย · แดงเพลิง</option><option value="bascentra">เบสเซนตร้า · ม่วงชมพู</option><option value="machine">แมคชีนโพลิส · เขียวจักรกล</option><option value="final">ไฟนัลธอร์น · ขาวทอง</option></select><small>สีที่สุ่มเป็นของตกแต่ง ไม่ได้ระบุว่าผู้ส่งสังกัดอาณาจักรนั้น</small></div>
+        </details>
         <p id="form-error" class="error" role="alert"></p>
         <div class="form-actions"><button class="secondary" type="button" data-close="form">ยกเลิก</button><button id="submit-wish" class="primary" type="submit">ส่งให้สภาตรวจ ✨</button></div>
       </form>
@@ -455,7 +468,7 @@
     function openForm() {
       if(!isEventOpen()||!db){showToast('ยังไม่เปิดรับคำอวยพรในตอนนี้');return;}
       formOverlay.hidden=false;
-      document.getElementById('kingdom').focus();
+      document.getElementById('form-title').focus({preventScroll:true});
     }
     function closeForm() {
       formOverlay.hidden=true;
@@ -466,7 +479,7 @@
       highlightedId=wish.id;
       const theme=ornaments[wish.ornament]||ornaments.snow;
       const city=kingdoms[wish.kingdom]||kingdoms.legacy;
-      document.getElementById('wish-type').textContent=theme.name+' · '+city.name;
+      document.getElementById('wish-type').textContent=theme.name+' · สี'+city.name;
       document.getElementById('wish-title').textContent='ถึง '+(wish.recipient||'ทุกคน');
       document.getElementById('wish-message').textContent=wish.message;
       document.getElementById('wish-sender').textContent='จาก '+(wish.alias||'ผู้หวังดีไม่ประสงค์ออกนาม');
@@ -484,12 +497,14 @@
       searchIndex=searchMatches.findIndex(item=>item.id===wish.id);
       if(searchIndex<0)searchIndex=0;
       renderWish(wish);
-      wishOverlay.hidden=false;wishOverlay.querySelector('.close').focus();
+      wishOverlay.hidden=false;
+      if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+      wishOverlay.querySelector('.close').focus({preventScroll:true});
       draw();
     }
     function closeWish() {
       wishOverlay.hidden=true;highlightedId=null;searchMatches=[];
-      searchInput.focus();
+      document.getElementById('open-form').focus({preventScroll:true});
       draw();
     }
     function rowToWish(row) {
@@ -585,7 +600,7 @@
         const wish={
           id:id,
           ornament:iconKeys[Math.floor(Math.random()*iconKeys.length)],
-          kingdom:document.getElementById('kingdom').value,
+          kingdom:document.getElementById('kingdom').value||['blank','casteria','bascentra','machine','final'][Math.floor(Math.random()*5)],
           recipient:document.getElementById('recipient').value.trim()||'ทุกคน',
           alias:document.getElementById('alias').value.trim(),
           message:message,
@@ -608,6 +623,7 @@
         }
         if(photoFailed)wish.photoData=null;
         form.reset();
+        document.getElementById('more-options').open=false;
         document.getElementById('message-length').textContent='0';
         if(previewUrl)URL.revokeObjectURL(previewUrl);
         previewUrl=null;photoPreview.hidden=true;photoPreview.removeAttribute('src');
